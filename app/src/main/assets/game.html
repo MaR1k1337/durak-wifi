@@ -10,15 +10,16 @@
 <title>Дурак Wi-Fi</title>
 <style>
 :root{
-  --felt-1:#174f3c;
-  --felt-2:#0d3126;
-  --felt-3:#081e17;
-  --gold:#e8be5a;
-  --gold-glow:rgba(232,190,90,.42);
-  --danger:#d95858;
-  --ok:#36bd78;
-  --glass:rgba(8,28,21,.76);
-  --border:rgba(255,255,255,.14);
+  --felt-1:#144638;
+  --felt-2:#0b2b22;
+  --felt-3:#061914;
+  --gold:#e8c166;
+  --gold-soft:rgba(232,193,102,.18);
+  --gold-glow:rgba(232,193,102,.38);
+  --danger:#d9605d;
+  --ok:#35be7a;
+  --glass:rgba(7,23,18,.78);
+  --border:rgba(255,255,255,.11);
   --card-w:66px;
   --card-h:98px;
 }
@@ -123,191 +124,273 @@ input{user-select:text;-webkit-user-select:text;}
 .pulse{animation:pulse 1.5s ease-in-out infinite;}
 @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
 
-#game{justify-content:space-between;}
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:8px 12px 4px;min-height:54px;flex-shrink:0;
+#game{
+  justify-content:space-between;
+  background:
+    radial-gradient(ellipse 92% 58% at 50% 42%, rgba(28,108,82,.36) 0%, rgba(12,48,37,.18) 56%, rgba(4,16,12,.68) 100%),
+    radial-gradient(circle at 50% 25%, var(--felt-1) 0%, var(--felt-2) 62%, var(--felt-3) 100%);
 }
+#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden;}
+
+.topbar{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;
+  padding:max(8px,env(safe-area-inset-top)) 12px 2px;flex-shrink:0;
+}
+.top-left{display:flex;align-items:center;justify-content:flex-start;}
+.top-right{display:flex;align-items:center;justify-content:flex-end;gap:6px;}
 .pill{
   background:rgba(0,0,0,.32);border:1px solid var(--border);border-radius:999px;
-  padding:5px 11px;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;
+  padding:4px 10px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;
+  color:rgba(244,247,245,.88);font-variant-numeric:tabular-nums;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
 }
-.opp-zone{display:flex;align-items:center;gap:8px;min-width:0;}
-.opp-cards-mini{display:flex;align-items:center;position:relative;height:28px;}
-.back-mini{
-  width:18px;height:26px;border-radius:4px;border:1px solid #d9e2ec;
-  background:repeating-linear-gradient(45deg,#1d4e89,#1d4e89 3px,#163b69 3px,#163b69 6px);
-  box-shadow:0 1px 4px rgba(0,0,0,.4);
-}
-.opp-name{font-size:13.5px;font-weight:700;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.room-pill{font-size:11px;letter-spacing:.4px;opacity:.78;padding:4px 9px;}
 .icon-btn{
-  width:34px;height:34px;border-radius:50%;border:1px solid var(--border);
-  background:rgba(0,0,0,.32);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--border);
+  background:rgba(0,0,0,.3);color:rgba(255,255,255,.88);font-size:14px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:transform .12s,background .15s;
 }
-.status-bar{display:flex;justify-content:center;padding:2px 12px 6px;flex-shrink:0;}
-.status-pill{
-  padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:700;
-  background:rgba(0,0,0,.38);border:1px solid var(--border);color:#fff;
-  text-align:center;max-width:95%;transition:.2s;
+.icon-btn:active{transform:scale(.92);background:rgba(255,255,255,.14);}
+
+.opp-seat{
+  display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;
+  padding-top:1px;
 }
-.status-pill.my-turn{background:rgba(245,196,81,.2);border-color:var(--gold);color:#ffe49c;}
-.status-pill.defend{background:rgba(224,82,82,.22);border-color:#f08080;color:#ffd2d2;}
-.status-pill.take{background:rgba(52,199,123,.2);border-color:#5fe09b;color:#ccfbe1;}
+.opp-cards-mini{
+  display:flex;align-items:center;justify-content:center;height:30px;min-width:48px;
+}
+.back-mini{
+  width:20px;height:28px;border-radius:4px;border:1px solid rgba(235,242,248,.85);
+  background:repeating-linear-gradient(135deg,#214e82,#214e82 3px,#173961 3px,#173961 6px);
+  box-shadow:0 2px 5px rgba(0,0,0,.45);
+  transform-origin:center bottom;
+}
+.opp-meta{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,0,0,.34);border:1px solid var(--border);border-radius:999px;
+  padding:3px 9px 3px 10px;max-width:168px;
+}
+.opp-name{
+  font-size:12.5px;font-weight:700;color:rgba(244,247,245,.92);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;
+}
+.opp-count{
+  background:rgba(255,255,255,.14);border-radius:999px;padding:1px 6px;
+  font-size:11.5px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;
+}
 
 .arena{
   flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  position:relative;padding:4px 10px;gap:8px;
+  position:relative;padding:6px 12px 4px;gap:8px;
 }
 .deck-strip{
-  display:flex;align-items:center;justify-content:space-between;width:100%;max-width:440px;
-  padding:0 4px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;width:100%;max-width:430px;
+  padding:0 2px;flex-shrink:0;
 }
-.deck-widget{display:flex;align-items:center;gap:10px;}
-.deck-visual{position:relative;width:62px;height:52px;display:flex;align-items:center;justify-content:center;}
-.trump-under{position:absolute;right:-4px;top:4px;transform:rotate(90deg) scale(.56);transform-origin:center;z-index:1;}
+.deck-widget{
+  display:flex;align-items:center;gap:9px;
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:5px 11px 5px 7px;
+}
+.deck-visual{position:relative;width:54px;height:46px;display:flex;align-items:center;justify-content:center;}
+.trump-under{position:absolute;right:-6px;top:1px;transform:rotate(90deg) scale(.48);transform-origin:center;z-index:1;opacity:.95;}
 .deck-stack{
-  position:relative;z-index:2;width:36px;height:50px;border-radius:6px;border:1.5px solid #e7edf4;
-  background:repeating-linear-gradient(45deg,#1d4e89,#1d4e89 4px,#13365f 4px,#13365f 8px);
-  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;
-  text-shadow:0 1px 4px rgba(0,0,0,.9);box-shadow:0 3px 9px rgba(0,0,0,.45);margin-right:18px;
+  position:relative;z-index:2;width:32px;height:44px;border-radius:6px;border:1.5px solid rgba(235,242,248,.92);
+  background:repeating-linear-gradient(135deg,#214e82,#214e82 4px,#15355c 4px,#15355c 8px);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 4px rgba(0,0,0,.95);
+  box-shadow:0 3px 0 rgba(13,34,58,.9),0 5px 10px rgba(0,0,0,.45);
+  margin-right:16px;
 }
 .trump-badge{
-  width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.94);
-  display:flex;align-items:center;justify-content:center;border:2px solid var(--gold);
-  box-shadow:0 3px 10px rgba(0,0,0,.35);
+  width:38px;height:38px;border-radius:11px;background:linear-gradient(160deg,#f6f2e9,#e7e0d2);
+  display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(232,193,102,.7);
+  box-shadow:0 3px 9px rgba(0,0,0,.35);
 }
+.deck-info{display:flex;flex-direction:column;line-height:1.25;}
+.deck-info #deckText{font-size:12.5px;font-weight:700;color:rgba(244,247,245,.92);font-variant-numeric:tabular-nums;}
+.deck-info #modeText{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.58);letter-spacing:.2px;}
+
 .discard-pill{
-  background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;
-  padding:6px 10px;font-size:12px;font-weight:600;color:rgba(255,255,255,.8);
+  display:flex;align-items:center;gap:7px;
+  background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:7px 12px;font-size:12px;font-weight:700;
+  color:rgba(244,247,245,.82);font-variant-numeric:tabular-nums;
+}
+.discard-icon{
+  width:16px;height:22px;border-radius:3px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.1);box-shadow:2px -2px 0 rgba(0,0,0,.25);
+  flex-shrink:0;
 }
 
+.table-mat{
+  flex:1;min-height:0;width:100%;max-width:430px;position:relative;
+  border-radius:26px;
+  border:1px solid rgba(255,255,255,.08);
+  background:radial-gradient(ellipse at 50% 48%, rgba(255,255,255,.04) 0%, rgba(0,0,0,.16) 100%);
+  box-shadow:inset 0 2px 24px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.05);
+  display:flex;flex-direction:column;overflow:visible;
+}
 .table-grid{
-  flex:1;min-height:0;width:100%;max-width:440px;
+  flex:1;min-height:0;width:100%;
   display:grid;grid-template-columns:repeat(3,1fr);align-content:center;justify-items:center;
-  gap:14px 8px;padding:6px 2px;position:relative;
+  gap:16px 8px;padding:12px 6px;position:relative;
 }
 .table-empty{
-  grid-column:1/-1;color:rgba(255,255,255,.32);font-size:14px;font-weight:600;
-  border:2px dashed rgba(255,255,255,.16);border-radius:16px;padding:24px 28px;text-align:center;
+  grid-column:1/-1;color:rgba(255,255,255,.36);font-size:13.5px;font-weight:600;
+  letter-spacing:.2px;padding:22px 26px;text-align:center;
+  border-radius:16px;border:1.5px dashed rgba(255,255,255,.12);
+  background:rgba(0,0,0,.08);transition:.2s;
 }
 .slot{
   position:relative;width:calc(var(--card-w) + 18px);height:calc(var(--card-h) + 18px);
-  display:flex;align-items:flex-start;justify-content:flex-start;transition:transform .15s;
+  display:flex;align-items:flex-start;justify-content:flex-start;transition:transform .16s;
 }
 .slot.targetable .pcard.atk{
-  box-shadow:0 0 0 2.5px var(--gold),0 0 14px var(--gold-glow);
-  animation:slotPulse 1.3s ease-in-out infinite;
+  box-shadow:0 0 0 2.5px var(--gold),0 0 16px var(--gold-glow);
+  animation:slotPulse 1.4s ease-in-out infinite;
 }
-@keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.028)}}
 .slot .pcard.atk{position:absolute;top:0;left:0;z-index:1;}
-.slot .pcard.dfn{position:absolute;top:16px;left:16px;z-index:2;transform:rotate(11deg);box-shadow:0 6px 16px rgba(0,0,0,.48);}
+.slot .pcard.dfn{position:absolute;top:16px;left:16px;z-index:2;transform:rotate(10deg);box-shadow:0 7px 18px rgba(0,0,0,.46);}
 
 .bout-stamp{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);
-  padding:10px 26px;border-radius:14px;font-size:28px;font-weight:900;letter-spacing:2px;
-  text-transform:uppercase;pointer-events:none;z-index:20;
-  box-shadow:0 10px 26px rgba(0,0,0,.5);animation:stampPop .25s ease-out;
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);
+  padding:8px 24px;border-radius:14px;font-size:24px;font-weight:900;letter-spacing:1.8px;
+  text-transform:uppercase;pointer-events:none;z-index:30;
+  box-shadow:0 12px 28px rgba(0,0,0,.48);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
 }
-.bout-stamp.bito{background:rgba(245,196,81,.96);color:#17211a;border:3px solid #fff;}
-.bout-stamp.took{background:rgba(224,82,82,.95);color:#fff;border:3px solid #ffd4d4;}
-@keyframes stampPop{from{transform:translate(-50%,-50%) rotate(-18deg) scale(1.4);opacity:0}to{transform:translate(-50%,-50%) rotate(-10deg) scale(1);opacity:1}}
+.bout-stamp.bito{background:rgba(232,193,102,.94);color:#14221a;border:2px solid rgba(255,255,255,.88);}
+.bout-stamp.took{background:rgba(217,96,93,.94);color:#fff;border:2px solid rgba(255,220,220,.88);}
+
+.status-bar{display:flex;justify-content:center;padding:4px 14px 2px;flex-shrink:0;}
+.status-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;
+  background:rgba(0,0,0,.32);border:1px solid var(--border);color:rgba(244,247,245,.86);
+  text-align:center;max-width:96%;transition:background .2s,border-color .2s,color .2s;
+}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);flex-shrink:0;
+}
+.status-pill.my-turn{background:rgba(232,193,102,.16);border-color:rgba(232,193,102,.52);color:#f3dca0;}
+.status-pill.my-turn .status-dot{background:var(--gold);box-shadow:0 0 8px var(--gold);}
+.status-pill.defend{background:rgba(217,96,93,.18);border-color:rgba(232,120,118,.52);color:#ffd5d4;}
+.status-pill.defend .status-dot{background:#f07875;box-shadow:0 0 8px rgba(240,120,117,.8);}
+.status-pill.take{background:rgba(53,190,122,.17);border-color:rgba(95,224,155,.48);color:#c7f7de;}
+.status-pill.take .status-dot{background:#4cd68f;box-shadow:0 0 8px rgba(76,214,143,.75);}
 
 .pcard{
-  width:var(--card-w);height:var(--card-h);border-radius:9px;
-  background:linear-gradient(160deg,#f7f5ef 0%,#e9e4d8 100%);
-  border:1px solid #c9c3b6;position:relative;flex-shrink:0;
-  box-shadow:0 4px 10px rgba(0,0,0,.38);
+  width:var(--card-w);height:var(--card-h);border-radius:11px;
+  background:linear-gradient(162deg,#f8f4ec 0%,#eae3d5 100%);
+  border:1px solid rgba(176,167,150,.9);position:relative;flex-shrink:0;
+  box-shadow:0 4px 10px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.8);
   display:flex;flex-direction:column;justify-content:space-between;padding:4px 5px;
-  transition:transform .14s ease,box-shadow .14s ease,opacity .14s ease,filter .14s ease;
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease,opacity .14s ease,filter .14s ease;
   cursor:pointer;
 }
-.pcard.red{color:#c0393b;}
-.pcard.black{color:#1f2730;}
-.pcard.trump-card{border-color:#e5b23a;box-shadow:0 4px 10px rgba(0,0,0,.38),inset 0 0 0 1px rgba(245,196,81,.45);}
+.pcard.red{color:#b83a3f;}
+.pcard.black{color:#232931;}
+.pcard.trump-card{
+  background:linear-gradient(162deg,#fbf6ea 0%,#ede2c9 100%);
+  border-color:rgba(210,168,78,.85);
+  box-shadow:0 4px 11px rgba(0,0,0,.38),inset 0 0 0 1px rgba(232,193,102,.32);
+}
 .corner{display:flex;flex-direction:column;align-items:center;line-height:1;width:18px;}
-.rank{font-size:15px;font-weight:900;letter-spacing:-.5px;}
+.rank{font-size:15px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums;}
 .corner svg{width:12px;height:12px;margin-top:1px;}
 .corner.bot{align-self:flex-end;transform:rotate(180deg);}
 .center-art{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
-.center-art svg{width:28px;height:28px;opacity:.92;}
-.center-art .face-letter{font-size:24px;font-weight:900;line-height:1;margin-bottom:-2px;}
-.center-art.face svg{width:18px;height:18px;}
-.pcard.dim{opacity:.62;filter:saturate(.55);}
-.pcard.playable{border-color:rgba(245,196,81,.85);}
+.center-art svg{width:27px;height:27px;opacity:.9;}
+.center-art .face-letter{font-size:24px;font-weight:900;line-height:1;margin-bottom:-1px;}
+.center-art.face svg{width:17px;height:17px;}
+.pcard.dim{opacity:.66;filter:saturate(.6);}
+.pcard.playable{border-color:rgba(232,193,102,.65);}
+.pcard.hand-card{transform-origin:center 135%;}
 .pcard.selected{
-  transform:translateY(-18px) scale(1.07)!important;
-  box-shadow:0 0 0 3px var(--gold),0 12px 22px rgba(0,0,0,.55)!important;
-  z-index:30!important;opacity:1!important;filter:none!important;
+  transform:translateY(-22px) scale(1.07) rotate(0deg)!important;
+  box-shadow:0 0 0 2.5px var(--gold),0 14px 26px rgba(0,0,0,.52)!important;
+  z-index:40!important;opacity:1!important;filter:none!important;
 }
 .pcard.shake{animation:shake .26s ease;}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.pcard.dragging{opacity:.22!important;filter:saturate(.35)!important;}
+.pcard.dragging{opacity:.18!important;filter:saturate(.2)!important;}
 .pcard.dealing{opacity:0!important;pointer-events:none;}
 .drag-ghost{
   position:fixed;z-index:999;pointer-events:none;margin:0!important;
-  transform:scale(1.08) rotate(3deg);
-  box-shadow:0 18px 34px rgba(0,0,0,.55)!important;
+  transform:scale(1.09) rotate(3deg);
+  box-shadow:0 20px 36px rgba(0,0,0,.58)!important;
   border-color:var(--gold)!important;
   will-change:left,top;
 }
 .slot.drag-over .pcard.atk{
-  box-shadow:0 0 0 4px #42d689,0 0 24px rgba(66,214,137,.75)!important;
-  transform:scale(1.07);
+  box-shadow:0 0 0 3.5px #42d689,0 0 22px rgba(66,214,137,.65)!important;
+  transform:scale(1.06);
+}
+.table-mat.drag-over-table{
+  border-color:rgba(232,193,102,.52);
+  box-shadow:inset 0 0 28px rgba(232,193,102,.16),0 0 0 1px rgba(232,193,102,.32);
 }
 .table-grid.drag-over-table .table-empty{
   border-color:var(--gold);
-  background:rgba(245,196,81,.12);
-  color:#ffe49c;
-}
-.table-grid.drag-over-table{
-  box-shadow:inset 0 0 0 2px rgba(245,196,81,.45);
-  border-radius:16px;
+  background:rgba(232,193,102,.1);
+  color:#f3dca0;
 }
 .fly-card{
   position:fixed;z-index:900;pointer-events:none;margin:0!important;
   transform-origin:center center;
   will-change:transform,opacity;
-  transition:transform .38s cubic-bezier(.22,.82,.28,1),opacity .22s ease;
+  transition:none!important;
 }
 .fly-back{
   position:fixed;z-index:890;pointer-events:none;
-  width:var(--card-w);height:var(--card-h);border-radius:9px;border:1.5px solid #e7edf4;
-  background:repeating-linear-gradient(45deg,#1d4e89,#1d4e89 4px,#13365f 4px,#13365f 8px);
+  width:var(--card-w);height:var(--card-h);border-radius:11px;border:1.5px solid rgba(235,242,248,.92);
+  background:repeating-linear-gradient(135deg,#214e82,#214e82 4px,#15355c 4px,#15355c 8px);
   box-shadow:0 6px 14px rgba(0,0,0,.45);
   transform-origin:center center;
   will-change:transform,opacity;
-  transition:transform .36s cubic-bezier(.22,.82,.28,1),opacity .25s ease;
+  transition:none!important;
 }
 
 .action-zone{
   display:flex;align-items:center;justify-content:center;gap:10px;
-  min-height:48px;padding:4px 14px;flex-shrink:0;
+  min-height:50px;padding:4px 14px 2px;flex-shrink:0;
 }
-.action-zone .btn{width:auto;min-width:136px;padding:11px 22px;box-shadow:0 5px 14px rgba(0,0,0,.35);}
+.action-zone .btn{
+  width:auto;min-width:142px;min-height:44px;padding:10px 24px;
+  border-radius:999px;font-size:14.5px;letter-spacing:.2px;
+  box-shadow:0 6px 16px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.28);
+}
 .hand-zone{
   flex-shrink:0;width:100%;overflow-x:auto;overflow-y:visible;
-  padding:24px 14px max(12px,env(safe-area-inset-bottom));
+  padding:22px 14px max(12px,env(safe-area-inset-bottom));
   scrollbar-width:none;
 }
 .hand-zone::-webkit-scrollbar{display:none;}
-.hand-inner{display:flex;align-items:flex-end;justify-content:center;min-width:100%;min-height:calc(var(--card-h) + 6px);}
+.hand-inner{display:flex;align-items:flex-end;justify-content:center;min-width:100%;min-height:calc(var(--card-h) + 12px);}
 .hand-inner.scrollable{justify-content:flex-start;}
 
 .modal-bg{
-  position:fixed;inset:0;background:rgba(0,0,0,.62);
+  position:fixed;inset:0;background:rgba(4,14,10,.72);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   display:none;align-items:center;justify-content:center;padding:20px;z-index:100;
 }
 .modal-bg.active{display:flex;}
 .modal{
-  width:100%;max-width:340px;background:#0f2d22;border:1px solid var(--border);
-  border-radius:20px;padding:22px 18px;text-align:center;
-  box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:12px;
+  width:100%;max-width:340px;background:linear-gradient(170deg,#113227,#0a2019);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:22px;padding:24px 20px;text-align:center;
+  box-shadow:0 22px 48px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px;
 }
 .modal h2{margin:0;font-size:26px;}
 .modal p{margin:0;font-size:14.5px;color:rgba(255,255,255,.78);}
 </style>
 </head>
 <body>
+<div id="fxLayer"></div>
 
 <section id="lobby" class="screen active">
   <div id="apkBar" class="apk-bar" style="display:none;">
@@ -379,36 +462,47 @@ input{user-select:text;-webkit-user-select:text;}
 
 <section id="game" class="screen">
   <header class="topbar">
-    <div class="opp-zone">
-      <div id="oppCardsMini" class="opp-cards-mini"></div>
-      <div id="oppName" class="opp-name">Соперник</div>
-      <div id="oppCountPill" class="pill">0</div>
+    <div class="top-left">
+      <div id="roomPill" class="pill room-pill">#----</div>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;">
-      <div id="roomPill" class="pill">#----</div>
+
+    <div class="opp-seat">
+      <div id="oppCardsMini" class="opp-cards-mini"></div>
+      <div class="opp-meta">
+        <div id="oppName" class="opp-name">Соперник</div>
+        <div id="oppCountPill" class="opp-count">0</div>
+      </div>
+    </div>
+
+    <div class="top-right">
       <button id="soundBtn" class="icon-btn" title="Звук">🔊</button>
       <button id="leaveBtn" class="icon-btn" title="Выйти">✕</button>
     </div>
   </header>
 
-  <div class="status-bar">
-    <div id="statusPill" class="status-pill">…</div>
-  </div>
-
   <main class="arena">
     <div class="deck-strip">
       <div class="deck-widget">
         <div id="deckVisual" class="deck-visual"></div>
-        <div style="font-size:12px;color:rgba(255,255,255,.78);font-weight:600;">
+        <div class="deck-info">
           <div id="deckText">Колода: 0</div>
-          <div id="modeText" style="font-size:11px;opacity:.75;">Подкидной</div>
+          <div id="modeText">Подкидной</div>
         </div>
       </div>
-      <div id="discardPill" class="discard-pill">Бито: 0</div>
+      <div id="discardPill" class="discard-pill">
+        <span class="discard-icon"></span>
+        <span id="discardText">Бито: 0</span>
+      </div>
     </div>
 
-    <div id="tableGrid" class="table-grid"></div>
+    <div id="tableMat" class="table-mat">
+      <div id="tableGrid" class="table-grid"></div>
+    </div>
   </main>
+
+  <div class="status-bar">
+    <div id="statusPill" class="status-pill"><span class="status-dot"></span><span id="statusText">…</span></div>
+  </div>
 
   <div id="actionZone" class="action-zone"></div>
 
@@ -462,6 +556,8 @@ let prevPhase = null;
 let dragState = null;
 let suppressClickUntil = 0;
 let boutHiddenKeys = new Set();
+let hiddenHandIds = new Set();
+let stampShownForBout = null;
 let selectedCardId = null;
 let selectedSlotIdx = null;
 let seenBoutId = null;
@@ -624,39 +720,44 @@ function renderState(st){
 
   const mini = $("oppCardsMini");
   mini.innerHTML = "";
-  const shown = Math.min(st.opp_hand_count, 6);
+  const shown = Math.min(st.opp_hand_count, 7);
+  const mid = (shown - 1) / 2;
   for (let i = 0; i < shown; i++){
     const b = document.createElement("div");
     b.className = "back-mini";
-    b.style.marginLeft = i === 0 ? "0" : "-12px";
+    const ang = shown > 1 ? (i - mid) * 5.5 : 0;
+    const drop = Math.abs(i - mid) * 1.4;
+    b.style.marginLeft = i === 0 ? "0" : "-11px";
+    b.style.transform = `translateY(${drop}px) rotate(${ang}deg)`;
     mini.appendChild(b);
   }
 
   const sp = $("statusPill");
+  const stTxt = $("statusText");
   sp.className = "status-pill";
   if (st.phase === "finished"){
-    sp.textContent = st.status_text;
+    stTxt.textContent = st.status_text;
   } else if (st.my_idx === st.attacker){
     if (st.taking){
       sp.classList.add("take");
-      sp.textContent = "Соперник берёт! Подкиньте или «Отдать»";
+      stTxt.textContent = "Соперник берёт! Подкиньте или «Отдать»";
     } else if (!st.table.length){
       sp.classList.add("my-turn");
-      sp.textContent = "Ваш ход — атакуйте";
+      stTxt.textContent = selectedCardId ? "Нажмите ещё раз или перетащите на стол" : "Ваш ход — атакуйте";
     } else if (unbeatenSlots(st).length === 0){
       sp.classList.add("my-turn");
-      sp.textContent = "Подкиньте ещё или нажмите «Бито»";
+      stTxt.textContent = "Подкиньте ещё или нажмите «Бито»";
     } else {
-      sp.textContent = "Ждём, пока соперник отобьётся…";
+      stTxt.textContent = "Ждём, пока соперник отобьётся…";
     }
   } else {
     if (st.taking){
-      sp.textContent = "Вы берёте карты… ждём соперника";
+      stTxt.textContent = "Вы берёте карты… ждём соперника";
     } else if (unbeatenSlots(st).length > 0){
       sp.classList.add("defend");
-      sp.textContent = selectedCardId ? "Перетащите карту на цель или нажмите на неё" : "Ваш ход — отбивайтесь!";
+      stTxt.textContent = selectedCardId ? "Перетащите карту на цель или нажмите на неё" : "Ваш ход — отбивайтесь!";
     } else {
-      sp.textContent = "Ход соперника…";
+      stTxt.textContent = "Ход соперника…";
     }
   }
 
@@ -680,7 +781,7 @@ function renderState(st){
   }
   $("deckText").textContent = st.deck_count > 0 ? `Колода: ${st.deck_count}` : "Колода пуста";
   $("modeText").textContent = (st.mode === "perevodnoy" ? "Переводной" : "Подкидной") + ` · ${st.deck_size}`;
-  $("discardPill").textContent = `Бито: ${st.discard_count}`;
+  $("discardText").textContent = `Бито: ${st.discard_count}`;
 
   if (selectedCardId && !st.my_hand.some(c => c.id === selectedCardId)) selectedCardId = null;
   if (selectedSlotIdx !== null && (!st.table[selectedSlotIdx] || st.table[selectedSlotIdx].defense)) selectedSlotIdx = null;
@@ -721,6 +822,15 @@ function renderState(st){
     stamp.className = "bout-stamp " + (boutOverlay.took ? "took" : "bito");
     stamp.textContent = boutOverlay.took ? `ЗАБРАЛ (+${boutOverlay.count})` : "БИТО!";
     tg.appendChild(stamp);
+    if (stampShownForBout !== boutOverlay.id){
+      stampShownForBout = boutOverlay.id;
+      try{
+        stamp.animate([
+          {transform: "translate(-50%,-50%) rotate(-14deg) scale(1.28)", opacity: 0},
+          {transform: "translate(-50%,-50%) rotate(-8deg) scale(1)", opacity: 1}
+        ], {duration: 210, easing: "cubic-bezier(.2,.9,.3,1)", fill: "both"});
+      }catch{}
+    }
   }
 
   const az = $("actionZone");
@@ -784,13 +894,27 @@ function renderState(st){
       }
     }
     const cls = [
+      "hand-card",
       playable ? "playable" : (st.phase === "playing" && (st.my_idx === st.attacker || (!st.taking && unbeatenSlots(st).length > 0)) ? "dim" : ""),
-      selectedCardId === card.id ? "selected" : ""
+      selectedCardId === card.id ? "selected" : "",
+      hiddenHandIds.has(card.id) ? "dealing" : ""
     ].join(" ");
     const el = makeCardEl(card, cls);
     el.dataset.cardId = card.id;
     el.style.marginLeft = i === 0 ? "0" : `${step - cardW}px`;
     el.style.zIndex = String(i + 1);
+    if (!scrollable && cards.length > 1 && cards.length <= 9){
+      const mid = (cards.length - 1) / 2;
+      const spread = Math.min(2.6, 14 / cards.length);
+      const rot = (i - mid) * spread;
+      const drop = Math.min(14, Math.pow(Math.abs(i - mid), 1.45) * 2.1);
+      el.dataset.fanRot = rot.toFixed(2);
+      el.dataset.fanY = drop.toFixed(1);
+      el.style.transform = `translateY(${drop}px) rotate(${rot}deg)`;
+    } else {
+      el.dataset.fanRot = "0";
+      el.dataset.fanY = "0";
+    }
     el.style.touchAction = scrollable ? "pan-x" : "none";
     el.addEventListener("pointerdown", e => startCardDrag(e, card, el));
     el.addEventListener("click", () => {
@@ -835,46 +959,80 @@ function renderState(st){
   }
 }
 
+function pulseEl(el){
+  if (!el || !el.animate) return;
+  try{
+    el.animate([
+      {transform: "scale(1)"},
+      {transform: "scale(1.13)"},
+      {transform: "scale(1)"}
+    ], {duration: 240, easing: "ease-out"});
+  }catch{}
+}
+
+function revealHandCard(cid){
+  hiddenHandIds.delete(cid);
+  const el = document.querySelector(`#handInner [data-card-id="${CSS.escape(cid)}"]`);
+  if (el) el.classList.remove("dealing");
+}
+
+function getFxLayer(){
+  return $("fxLayer") || document.body;
+}
+
 function animateDeckDeals(st, newCardIds, oppDrawCount, delayBase){
   const deckEl = $("deckVisual");
-  if (!deckEl) return;
+  if (!deckEl) { newCardIds.forEach(revealHandCard); return; }
   const deckRect = deckEl.getBoundingClientRect();
-  if (!deckRect.width || !deckRect.height) return;
+  if (!deckRect.width || !deckRect.height) { newCardIds.forEach(revealHandCard); return; }
+  const fx = getFxLayer();
   const startCx = deckRect.left + deckRect.width * 0.35;
   const startCy = deckRect.top + deckRect.height * 0.5;
   const hi = $("handInner");
   const baseDelay = delayBase || 0;
 
   newCardIds.forEach((cid, i) => {
-    const targetEl = hi ? hi.querySelector(`[data-card-id="${CSS.escape(cid)}"]`) : null;
-    if (!targetEl) return;
     const card = st.my_hand.find(c => c.id === cid);
-    if (!card) return;
-    const dst = targetEl.getBoundingClientRect();
-    if (!dst.width || !dst.height) return;
+    const delay = baseDelay + i * 80;
+    const finish = () => revealHandCard(cid);
+    if (!card || !hi){ finish(); return; }
 
-    targetEl.classList.add("dealing");
-    const fly = makeCardEl(card, "fly-card");
-    fly.style.left = `${dst.left}px`;
-    fly.style.top = `${dst.top}px`;
-    const dx = startCx - (dst.left + dst.width / 2);
-    const dy = startCy - (dst.top + dst.height / 2);
-    fly.style.transform = `translate(${dx}px, ${dy}px) scale(0.56) rotate(-14deg)`;
-    fly.style.opacity = "0.9";
-    document.body.appendChild(fly);
+    hiddenHandIds.add(cid);
+    const el0 = hi.querySelector(`[data-card-id="${CSS.escape(cid)}"]`);
+    if (el0) el0.classList.add("dealing");
 
-    const delay = baseDelay + i * 75;
     setTimeout(() => {
-      requestAnimationFrame(() => {
-        fly.style.transform = "translate(0px, 0px) scale(1) rotate(0deg)";
-        fly.style.opacity = "1";
-      });
+      const targetEl = hi.querySelector(`[data-card-id="${CSS.escape(cid)}"]`);
+      if (!targetEl){ finish(); return; }
+      const dst = targetEl.getBoundingClientRect();
+      if (!dst.width || !dst.height){ finish(); return; }
+      const fanRot = Number(targetEl.dataset.fanRot || 0);
+
+      const fly = makeCardEl(card, "fly-card");
+      fly.style.left = `${dst.left}px`;
+      fly.style.top = `${dst.top}px`;
+      const dx = startCx - (dst.left + dst.width / 2);
+      const dy = startCy - (dst.top + dst.height / 2);
+      fx.appendChild(fly);
+
+      let cleaned = false;
+      const done = () => {
+        if (cleaned) return;
+        cleaned = true;
+        fly.remove();
+        finish();
+      };
+
+      if (fly.animate){
+        const anim = fly.animate([
+          {transform: `translate(${dx}px, ${dy}px) scale(0.48) rotate(-14deg)`, opacity: 0.92},
+          {transform: `translate(${dx * 0.12}px, ${dy * 0.12 - 10}px) scale(1.04) rotate(${fanRot * 0.4}deg)`, opacity: 1, offset: 0.72},
+          {transform: `translate(0px, 0px) scale(1) rotate(${fanRot}deg)`, opacity: 1}
+        ], {duration: 420, easing: "cubic-bezier(.2,.85,.25,1)", fill: "forwards"});
+        anim.onfinish = done;
+      }
+      setTimeout(done, 480);
     }, delay);
-
-    setTimeout(() => {
-      targetEl.classList.remove("dealing");
-      fly.remove();
-    }, delay + 410);
   });
 
   const oppEl = $("oppCardsMini");
@@ -884,27 +1042,35 @@ function animateDeckDeals(st, newCardIds, oppDrawCount, delayBase){
     if (oppRect.width || oppRect.height){
       const oCx = oppRect.left + Math.max(12, oppRect.width / 2);
       const oCy = oppRect.top + Math.max(12, oppRect.height / 2);
+      const w = window.innerWidth <= 380 ? 58 : 66;
+      const h = window.innerWidth <= 380 ? 86 : 98;
       for (let i = 0; i < oppCount; i++){
-        const back = document.createElement("div");
-        back.className = "fly-back";
-        const w = window.innerWidth <= 380 ? 58 : 66;
-        const h = window.innerWidth <= 380 ? 86 : 98;
-        back.style.left = `${startCx - w / 2}px`;
-        back.style.top = `${startCy - h / 2}px`;
-        back.style.transform = "translate(0px, 0px) scale(0.54) rotate(-8deg)";
-        back.style.opacity = "0.95";
-        document.body.appendChild(back);
-
-        const dx = oCx - startCx;
-        const dy = oCy - startCy;
-        const delay = baseDelay + 40 + i * 75;
+        const delay = baseDelay + 45 + i * 75;
         setTimeout(() => {
-          requestAnimationFrame(() => {
-            back.style.transform = `translate(${dx}px, ${dy}px) scale(0.28) rotate(8deg)`;
-            back.style.opacity = "0.2";
-          });
+          const back = document.createElement("div");
+          back.className = "fly-back";
+          back.style.left = `${startCx - w / 2}px`;
+          back.style.top = `${startCy - h / 2}px`;
+          fx.appendChild(back);
+          const dx = oCx - startCx;
+          const dy = oCy - startCy;
+          let cleaned = false;
+          const done = () => {
+            if (cleaned) return;
+            cleaned = true;
+            back.remove();
+            if (i === oppCount - 1) pulseEl($("oppCountPill"));
+          };
+          if (back.animate){
+            const anim = back.animate([
+              {transform: "translate(0px,0px) scale(0.5) rotate(-10deg)", opacity: 1},
+              {transform: `translate(${dx * 0.6}px, ${dy * 0.6}px) scale(0.42) rotate(4deg)`, opacity: 1, offset: 0.7},
+              {transform: `translate(${dx}px, ${dy}px) scale(0.28) rotate(10deg)`, opacity: 0.1}
+            ], {duration: 380, easing: "cubic-bezier(.22,.82,.28,1)", fill: "forwards"});
+            anim.onfinish = done;
+          }
+          setTimeout(done, 440);
         }, delay);
-        setTimeout(() => back.remove(), delay + 390);
       }
     }
   }
@@ -926,83 +1092,103 @@ function animateTableBout(bout, st){
   const tg = $("tableGrid");
   const tgRect = tg ? tg.getBoundingClientRect() : null;
   if (!tgRect || !tgRect.width) return;
+  const fx = getFxLayer();
 
   const isMeTaker = (bout.by_idx !== undefined && bout.by_idx !== null)
     ? bout.by_idx === st.my_idx
     : bout.by_name === st.my_name;
 
   const hi = $("handInner");
-  let fallbackDstEl = bout.took ? (isMeTaker ? hi : $("oppCardsMini")) : $("discardPill");
+  const fallbackDstEl = bout.took ? (isMeTaker ? hi : $("oppCardsMini")) : $("discardPill");
   const fallbackRect = fallbackDstEl ? fallbackDstEl.getBoundingClientRect() : null;
   if (!fallbackRect) return;
   const fbCx = fallbackRect.left + Math.max(16, fallbackRect.width / 2);
   const fbCy = fallbackRect.top + Math.max(16, fallbackRect.height / 2);
 
+  // Заранее фиксируем стартовые позиции карточек на столе
   const slots = Array.from(document.querySelectorAll("#tableGrid .slot"));
   const w = window.innerWidth <= 380 ? 58 : 66;
   const h = window.innerWidth <= 380 ? 86 : 98;
+  const origins = items.map(item => {
+    const slotEl = slots[item.slotIdx];
+    const sRect = slotEl ? slotEl.getBoundingClientRect() : null;
+    return {
+      x: sRect ? sRect.left + (item.isDefense ? 16 : 0) : (tgRect.left + tgRect.width / 2 - w / 2),
+      y: sRect ? sRect.top + (item.isDefense ? 16 : 0) : (tgRect.top + tgRect.height / 2 - h / 2)
+    };
+  });
 
-  // Если берём мы — заранее прячем эти карты в руке, чтобы не было двойных карт и «телепорта»
-  if (bout.took && isMeTaker && hi){
+  if (bout.took && isMeTaker){
     items.forEach(item => {
-      const targetEl = hi.querySelector(`[data-card-id="${CSS.escape(item.card.id)}"]`);
-      if (targetEl) targetEl.classList.add("dealing");
+      hiddenHandIds.add(item.card.id);
+      const tEl = hi ? hi.querySelector(`[data-card-id="${CSS.escape(item.card.id)}"]`) : null;
+      if (tEl) tEl.classList.add("dealing");
     });
   }
 
   items.forEach((item, i) => {
-    const slotEl = slots[item.slotIdx];
-    const origEl = slotEl ? slotEl.querySelector(item.isDefense ? ".pcard.dfn" : ".pcard.atk") : null;
-    const sRect = slotEl ? slotEl.getBoundingClientRect() : null;
-    const startX = sRect ? sRect.left + (item.isDefense ? 16 : 0) : (tgRect.left + tgRect.width / 2 - w / 2);
-    const startY = sRect ? sRect.top + (item.isDefense ? 16 : 0) : (tgRect.top + tgRect.height / 2 - h / 2);
-
-    // Если карта летит нам в руку — целимся точно в её реальное место в руке
-    let handTargetEl = null;
-    let dstX = fbCx - w / 2;
-    let dstY = fbCy - h / 2;
-    if (bout.took && isMeTaker && hi){
-      handTargetEl = hi.querySelector(`[data-card-id="${CSS.escape(item.card.id)}"]`);
-      if (handTargetEl){
-        const hr = handTargetEl.getBoundingClientRect();
-        if (hr.width && hr.height){
-          dstX = hr.left;
-          dstY = hr.top;
-        }
-      }
-    }
-
-    const dx = dstX - startX;
-    const dy = dstY - startY;
-    const endScale = bout.took ? (isMeTaker ? 1 : 0.3) : 0.42;
-    const endRot = bout.took ? (isMeTaker ? 0 : 8) : 20;
-    const delay = 180 + i * 55;
+    const origin = origins[i];
     const key = item.slotIdx + (item.isDefense ? ":d" : ":a");
+    const delay = 220 + i * 55;
+    const isLast = i === items.length - 1;
 
     setTimeout(() => {
-      // Прячем саму карту на столе ровно в тот момент, когда она «отрывается» и летит
+      // Пересчитываем конечную точку в момент вылета (если рука уже обновилась)
+      let dstX = fbCx - w / 2;
+      let dstY = fbCy - h / 2;
+      let fanRot = 0;
+      if (bout.took && isMeTaker && hi){
+        const targetEl = hi.querySelector(`[data-card-id="${CSS.escape(item.card.id)}"]`);
+        if (targetEl){
+          const hr = targetEl.getBoundingClientRect();
+          if (hr.width && hr.height){
+            dstX = hr.left;
+            dstY = hr.top;
+            fanRot = Number(targetEl.dataset.fanRot || 0);
+          }
+        }
+      }
+
+      // Прячем оригинал на столе прямо перед запуском композиторной анимации
       boutHiddenKeys.add(key);
-      if (origEl) origEl.style.visibility = "hidden";
+      const curSlot = document.querySelector(`#tableGrid .slot[data-slot-idx="${item.slotIdx}"]`);
+      const curOrig = curSlot ? curSlot.querySelector(item.isDefense ? ".pcard.dfn" : ".pcard.atk") : null;
+      if (curOrig) curOrig.style.visibility = "hidden";
 
       const fly = makeCardEl(item.card, "fly-card");
-      fly.style.left = `${startX}px`;
-      fly.style.top = `${startY}px`;
-      fly.style.transform = item.isDefense
-        ? "translate(0px,0px) rotate(11deg) scale(1)"
-        : "translate(0px,0px) rotate(0deg) scale(1)";
-      fly.style.opacity = "1";
-      fly.style.transition = "transform .38s cubic-bezier(.22,.82,.28,1), opacity .16s ease .24s";
-      document.body.appendChild(fly);
+      fly.style.left = `${origin.x}px`;
+      fly.style.top = `${origin.y}px`;
+      fx.appendChild(fly);
 
-      requestAnimationFrame(() => {
-        fly.style.transform = `translate(${dx}px, ${dy}px) scale(${endScale}) rotate(${endRot}deg)`;
-        if (!(bout.took && isMeTaker)) fly.style.opacity = "0";
-      });
+      const startRot = item.isDefense ? 10 : 0;
+      const dx = dstX - origin.x;
+      const dy = dstY - origin.y;
+      const midScale = bout.took && isMeTaker ? 1.07 : 1.04;
+      const endScale = bout.took ? (isMeTaker ? 1 : 0.3) : 0.36;
+      const endRot = bout.took ? (isMeTaker ? fanRot : 8) : 22;
+      const endOpacity = bout.took && isMeTaker ? 1 : 0.05;
 
-      setTimeout(() => {
-        if (handTargetEl) handTargetEl.classList.remove("dealing");
+      let cleaned = false;
+      const done = () => {
+        if (cleaned) return;
+        cleaned = true;
         fly.remove();
-      }, 410);
+        if (bout.took && isMeTaker) revealHandCard(item.card.id);
+        if (isLast){
+          if (!bout.took) pulseEl($("discardPill"));
+          else if (!isMeTaker) pulseEl($("oppCountPill"));
+        }
+      };
+
+      if (fly.animate){
+        const anim = fly.animate([
+          {transform: `translate(0px,0px) scale(1) rotate(${startRot}deg)`, opacity: 1},
+          {transform: `translate(${dx * 0.25}px,${dy * 0.25 - 16}px) scale(${midScale}) rotate(${(startRot + endRot) * 0.4}deg)`, opacity: 1, offset: 0.3},
+          {transform: `translate(${dx}px,${dy}px) scale(${endScale}) rotate(${endRot}deg)`, opacity: endOpacity}
+        ], {duration: 460, easing: "cubic-bezier(.22,.82,.26,1)", fill: "forwards"});
+        anim.onfinish = done;
+      }
+      setTimeout(done, 520);
     }, delay);
   });
 }
@@ -1012,7 +1198,6 @@ function handleNewState(st){
   const deckDecreased = prevDeckCount !== null && st.deck_count < prevDeckCount;
   const deckDrawCount = (deckDecreased && prevDeckCount !== null) ? (prevDeckCount - st.deck_count) : 0;
 
-  let triggeredBout = false;
   let newBout = null;
   if (seenBoutId === null){
     seenBoutId = st.last_bout ? st.last_bout.id : 0;
@@ -1021,15 +1206,15 @@ function handleNewState(st){
     newBout = st.last_bout;
     boutOverlay = st.last_bout;
     boutHiddenKeys = new Set();
-    triggeredBout = true;
     beep(boutOverlay.took ? "take" : "bito");
     vib(boutOverlay.took ? 35 : 20);
     const boutItemCount = collectBoutCards(newBout).length;
-    const hideDelay = Math.max(900, 180 + boutItemCount * 55 + 430);
+    const hideDelay = Math.max(920, 220 + boutItemCount * 55 + 480);
     clearTimeout(boutTimer);
     boutTimer = setTimeout(() => {
       boutOverlay = null;
       boutHiddenKeys = new Set();
+      stampShownForBout = null;
       if (gameState) renderState(gameState);
     }, hideDelay);
   }
@@ -1064,6 +1249,10 @@ function handleNewState(st){
       ? Math.max(0, Math.min(deckDrawCount - animateMyIds.length, 6))
       : 0;
 
+  // Заранее помечаем карты, которые скоро прилетят, чтобы они не мелькали в руке ни одного кадра
+  if (tookByMe) takenCardIds.forEach(id => hiddenHandIds.add(id));
+  animateMyIds.forEach(id => hiddenHandIds.add(id));
+
   prevPhase = st.phase;
   prevDeckCount = st.phase === "playing" ? st.deck_count : null;
   prevOppCount = st.phase === "playing" ? st.opp_hand_count : null;
@@ -1079,9 +1268,9 @@ function handleNewState(st){
   }
 
   if (animateMyIds.length || oppDrawCount > 0){
-    const delayBase = newBout ? Math.min(620, 220 + collectBoutCards(newBout).length * 55) : 0;
+    const delayBase = newBout ? Math.min(680, 260 + collectBoutCards(newBout).length * 55) : 0;
     requestAnimationFrame(() => {
-      try{ animateDeckDeals(st, animateMyIds, oppDrawCount, delayBase); }catch{}
+      try{ animateDeckDeals(st, animateMyIds, oppDrawCount, delayBase); }catch{ animateMyIds.forEach(revealHandCard); }
     });
   }
 }
@@ -1091,7 +1280,9 @@ function shakeEl(el){ el.classList.remove("shake"); void el.offsetWidth; el.clas
 function clearDragHighlights(){
   document.querySelectorAll(".slot.drag-over").forEach(s => s.classList.remove("drag-over"));
   const tg = $("tableGrid");
+  const tm = $("tableMat");
   if (tg) tg.classList.remove("drag-over-table");
+  if (tm) tm.classList.remove("drag-over-table");
 }
 
 function cleanupDrag(){
@@ -1209,9 +1400,11 @@ function onDragMove(e){
       hit.box.classList.add("drag-over");
     } else if (canTransferCardJS(st, dragState.card) && isOverTable(e.clientX, e.clientY)){
       $("tableGrid").classList.add("drag-over-table");
+      if ($("tableMat")) $("tableMat").classList.add("drag-over-table");
     }
   } else if (st.my_idx === st.attacker && canAttackCardJS(st, dragState.card) && isOverTable(e.clientX, e.clientY)){
     $("tableGrid").classList.add("drag-over-table");
+    if ($("tableMat")) $("tableMat").classList.add("drag-over-table");
   }
 }
 
@@ -1393,7 +1586,9 @@ function resetToLobby(){
   cleanupDrag();
   stopPoll();
   clearTimeout(boutTimer); clearTimeout(endDelayTimer);
-  boutOverlay = null; boutHiddenKeys = new Set(); seenBoutId = null; gameState = null; lastVersion = -1;
+  const fx = $("fxLayer"); if (fx) fx.innerHTML = "";
+  boutOverlay = null; boutHiddenKeys = new Set(); hiddenHandIds = new Set(); stampShownForBout = null;
+  seenBoutId = null; gameState = null; lastVersion = -1;
   prevHandIds = new Set(); prevDeckCount = null; prevOppCount = null; prevPhase = null;
   selectedCardId = null; selectedSlotIdx = null;
   store.del("durak_code"); store.del("durak_token");
