@@ -109,9 +109,9 @@ jobs:
       - name: Prepare versioned release files
         run: |
           mkdir -p out
-          cp release-files/app-debug.apk "out/DurakWiFi-${GITHUB_REF_NAME}.apk"
-          cp release-files/DurakWiFi-Desktop-Windows.zip "out/DurakWiFi-Desktop-Windows-${GITHUB_REF_NAME}.zip"
-          cp release-files/DurakWiFi-Desktop.jar "out/DurakWiFi-Desktop-${GITHUB_REF_NAME}.jar"
+          cp "$(find release-files -name 'app-debug.apk' | head -n 1)" "out/DurakWiFi-${GITHUB_REF_NAME}.apk"
+          cp "$(find release-files -name 'DurakWiFi-Desktop-Windows.zip' | head -n 1)" "out/DurakWiFi-Desktop-Windows-${GITHUB_REF_NAME}.zip"
+          cp "$(find release-files -name 'DurakWiFi-Desktop.jar' | head -n 1)" "out/DurakWiFi-Desktop-${GITHUB_REF_NAME}.jar"
           ls -lh out
 
       - name: Publish GitHub Release
