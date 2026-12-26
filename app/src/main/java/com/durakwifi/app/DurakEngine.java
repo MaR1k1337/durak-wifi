@@ -424,12 +424,23 @@ public class DurakEngine {
     private void checkAutoFinishBout(Room room) {
         if (!"playing".equals(room.phase) || room.table.isEmpty()) return;
         int unbeaten = unbeatenCount(room);
+        boolean attackerEmpty = room.hand(room.attacker).isEmpty();
+        boolean defenderEmpty = room.hand(room.defender).isEmpty();
+        boolean tableFull = room.table.size() >= maxAttack(room);
+
         if (room.taking) {
-            if (!canAttackerAddMore(room)) {
+            // Завершаем автоматически только по публично видимым причинам:
+            // у атакующего 0 карт, стол заполнен, либо лимит карт защищающегося исчерпан.
+            // Для живого игрока иначе ждём «Отдать карты», для бота — maybeScheduleBot() с паузой 750 мс.
+            boolean defenderLimitReached = unbeaten >= room.hand(room.defender).size();
+            if (attackerEmpty || tableFull || defenderLimitReached) {
                 resolveBout(room, true);
             }
         } else if (unbeaten == 0) {
-            if (!canAttackerAddMore(room)) {
+            // Не вызываем resolveBout(false) по !canAttackerAddMore(), чтобы не палить руку.
+            // Авто-«Бито» только если это и так видно всем (0 карт или лимит стола).
+            // Для бота ход «pass» выполнит maybeScheduleBot() с паузой 750 мс.
+            if (attackerEmpty || defenderEmpty || tableFull) {
                 resolveBout(room, false);
             }
         }
