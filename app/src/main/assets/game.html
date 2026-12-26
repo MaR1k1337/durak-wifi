@@ -10,15 +10,15 @@
 <title>Дурак Wi-Fi</title>
 <style>
 :root{
-  --felt-1:#14563f;
-  --felt-2:#0b3124;
-  --felt-3:#071f17;
-  --gold:#f5c451;
-  --gold-glow:rgba(245,196,81,.55);
-  --danger:#e05252;
-  --ok:#34c77b;
-  --glass:rgba(8,28,21,.72);
-  --border:rgba(255,255,255,.15);
+  --felt-1:#174f3c;
+  --felt-2:#0d3126;
+  --felt-3:#081e17;
+  --gold:#e8be5a;
+  --gold-glow:rgba(232,190,90,.42);
+  --danger:#d95858;
+  --ok:#36bd78;
+  --glass:rgba(8,28,21,.76);
+  --border:rgba(255,255,255,.14);
   --card-w:66px;
   --card-h:98px;
 }
@@ -195,10 +195,10 @@ input{user-select:text;-webkit-user-select:text;}
   display:flex;align-items:flex-start;justify-content:flex-start;transition:transform .15s;
 }
 .slot.targetable .pcard.atk{
-  box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold-glow);
-  animation:slotPulse .95s ease-in-out infinite;
+  box-shadow:0 0 0 2.5px var(--gold),0 0 14px var(--gold-glow);
+  animation:slotPulse 1.3s ease-in-out infinite;
 }
-@keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes slotPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 .slot .pcard.atk{position:absolute;top:0;left:0;z-index:1;}
 .slot .pcard.dfn{position:absolute;top:16px;left:16px;z-index:2;transform:rotate(11deg);box-shadow:0 6px 16px rgba(0,0,0,.48);}
 
@@ -214,15 +214,15 @@ input{user-select:text;-webkit-user-select:text;}
 
 .pcard{
   width:var(--card-w);height:var(--card-h);border-radius:9px;
-  background:linear-gradient(160deg,#ffffff 0%,#f1f3f5 100%);
-  border:1px solid #cfd6dc;position:relative;flex-shrink:0;
+  background:linear-gradient(160deg,#f7f5ef 0%,#e9e4d8 100%);
+  border:1px solid #c9c3b6;position:relative;flex-shrink:0;
   box-shadow:0 4px 10px rgba(0,0,0,.38);
   display:flex;flex-direction:column;justify-content:space-between;padding:4px 5px;
   transition:transform .14s ease,box-shadow .14s ease,opacity .14s ease,filter .14s ease;
   cursor:pointer;
 }
-.pcard.red{color:#d63031;}
-.pcard.black{color:#1b222c;}
+.pcard.red{color:#c0393b;}
+.pcard.black{color:#1f2730;}
 .pcard.trump-card{border-color:#e5b23a;box-shadow:0 4px 10px rgba(0,0,0,.38),inset 0 0 0 1px rgba(245,196,81,.45);}
 .corner{display:flex;flex-direction:column;align-items:center;line-height:1;width:18px;}
 .rank{font-size:15px;font-weight:900;letter-spacing:-.5px;}
@@ -232,7 +232,7 @@ input{user-select:text;-webkit-user-select:text;}
 .center-art svg{width:28px;height:28px;opacity:.92;}
 .center-art .face-letter{font-size:24px;font-weight:900;line-height:1;margin-bottom:-2px;}
 .center-art.face svg{width:18px;height:18px;}
-.pcard.dim{opacity:.52;filter:saturate(.45);}
+.pcard.dim{opacity:.62;filter:saturate(.55);}
 .pcard.playable{border-color:rgba(245,196,81,.85);}
 .pcard.selected{
   transform:translateY(-18px) scale(1.07)!important;
@@ -653,7 +653,7 @@ function renderState(st){
       sp.textContent = "Вы берёте карты… ждём соперника";
     } else if (unbeatenSlots(st).length > 0){
       sp.classList.add("defend");
-      sp.textContent = "Ваш ход — отбивайтесь!";
+      sp.textContent = selectedCardId ? "Перетащите карту на цель или нажмите на неё" : "Ваш ход — отбивайтесь!";
     } else {
       sp.textContent = "Ход соперника…";
     }
@@ -903,26 +903,81 @@ function animateDeckDeals(st, newCardIds, oppDrawCount, delayBase){
   }
 }
 
+function collectBoutCards(bout){
+  const list = [];
+  if (!bout || !bout.table) return list;
+  bout.table.forEach((slot, idx) => {
+    if (slot.attack) list.push({card: slot.attack, slotIdx: idx, isDefense: false});
+    if (slot.defense) list.push({card: slot.defense, slotIdx: idx, isDefense: true});
+  });
+  return list;
+}
+
+function animateTableBout(bout, st){
+  const items = collectBoutCards(bout);
+  if (!items.length) return;
+  const tg = $("tableGrid");
+  const tgRect = tg ? tg.getBoundingClientRect() : null;
+  if (!tgRect || !tgRect.width) return;
+
+  const isMeTaker = (bout.by_idx !== undefined && bout.by_idx !== null)
+    ? bout.by_idx === st.my_idx
+    : bout.by_name === st.my_name;
+
+  let dstEl = $("discardPill");
+  if (bout.took){
+    dstEl = isMeTaker ? $("handInner") : $("oppCardsMini");
+  }
+  const dstRect = dstEl ? dstEl.getBoundingClientRect() : null;
+  if (!dstRect) return;
+  const dstCx = dstRect.left + Math.max(16, dstRect.width / 2);
+  const dstCy = dstRect.top + Math.max(16, dstRect.height / 2);
+
+  const slots = Array.from(document.querySelectorAll("#tableGrid .slot"));
+  const w = window.innerWidth <= 380 ? 58 : 66;
+  const h = window.innerWidth <= 380 ? 86 : 98;
+
+  items.forEach((item, i) => {
+    const slotEl = slots[item.slotIdx];
+    const sRect = slotEl ? slotEl.getBoundingClientRect() : null;
+    const startX = sRect ? sRect.left + (item.isDefense ? 16 : 0) : (tgRect.left + tgRect.width / 2 - w / 2);
+    const startY = sRect ? sRect.top + (item.isDefense ? 16 : 0) : (tgRect.top + tgRect.height / 2 - h / 2);
+
+    const fly = makeCardEl(item.card, "fly-card");
+    fly.style.left = `${startX}px`;
+    fly.style.top = `${startY}px`;
+    fly.style.transform = item.isDefense ? "translate(0px,0px) rotate(11deg) scale(1)" : "translate(0px,0px) rotate(0deg) scale(1)";
+    fly.style.opacity = "1";
+    document.body.appendChild(fly);
+
+    const dx = dstCx - (startX + w / 2);
+    const dy = dstCy - (startY + h / 2);
+    const endScale = bout.took ? (isMeTaker ? 0.78 : 0.3) : 0.45;
+    const endRot = bout.took ? (isMeTaker ? (i % 2 === 0 ? -6 : 6) : 10) : 22;
+    const delay = 220 + i * 55;
+
+    setTimeout(() => {
+      requestAnimationFrame(() => {
+        fly.style.transform = `translate(${dx}px, ${dy}px) scale(${endScale}) rotate(${endRot}deg)`;
+        fly.style.opacity = "0";
+      });
+    }, delay);
+    setTimeout(() => fly.remove(), delay + 420);
+  });
+}
+
 function handleNewState(st){
   const isFreshPlay = st.phase === "playing" && prevPhase !== "playing";
   const deckDecreased = prevDeckCount !== null && st.deck_count < prevDeckCount;
-  const newCardIds = (st.phase === "playing" && (isFreshPlay || deckDecreased))
-    ? st.my_hand.filter(c => isFreshPlay || !prevHandIds.has(c.id)).map(c => c.id)
-    : [];
-  const oppDrawCount = (st.phase === "playing" && (isFreshPlay || deckDecreased))
-    ? Math.max(0, isFreshPlay ? Math.min(st.opp_hand_count, 6) : Math.min(st.opp_hand_count - (prevOppCount || 0), 6))
-    : 0;
-  const tookCards = !!(st.last_bout && seenBoutId !== null && st.last_bout.id > seenBoutId && st.last_bout.took);
   const deckDrawCount = (deckDecreased && prevDeckCount !== null) ? (prevDeckCount - st.deck_count) : 0;
-  const animateMyIds = (tookCards && st.last_bout.by_name === st.my_name && newCardIds.length > deckDrawCount)
-    ? newCardIds.slice(0, deckDrawCount)
-    : newCardIds;
 
   let triggeredBout = false;
+  let newBout = null;
   if (seenBoutId === null){
     seenBoutId = st.last_bout ? st.last_bout.id : 0;
   } else if (st.last_bout && st.last_bout.id > seenBoutId){
     seenBoutId = st.last_bout.id;
+    newBout = st.last_bout;
     boutOverlay = st.last_bout;
     triggeredBout = true;
     beep(boutOverlay.took ? "take" : "bito");
@@ -938,6 +993,32 @@ function handleNewState(st){
     vib(50);
   }
 
+  // Точно отделяем карты, ВЗЯТЫЕ СО СТОЛА, от карт, ДОБРАННЫХ ИЗ КОЛОДЫ
+  const takenCardIds = new Set();
+  const tookByMe = !!(newBout && newBout.took && (
+    (newBout.by_idx !== undefined && newBout.by_idx !== null)
+      ? newBout.by_idx === st.my_idx
+      : newBout.by_name === st.my_name
+  ));
+  if (tookByMe && newBout.table){
+    newBout.table.forEach(s => {
+      if (s.attack) takenCardIds.add(s.attack.id);
+      if (s.defense) takenCardIds.add(s.defense.id);
+    });
+  }
+
+  const animateMyIds = (st.phase === "playing" && (isFreshPlay || deckDecreased))
+    ? st.my_hand
+        .filter(c => isFreshPlay || (!prevHandIds.has(c.id) && !takenCardIds.has(c.id)))
+        .map(c => c.id)
+    : [];
+
+  const oppDrawCount = (st.phase === "playing" && isFreshPlay)
+    ? Math.min(st.opp_hand_count, 6)
+    : (st.phase === "playing" && deckDecreased)
+      ? Math.max(0, Math.min(deckDrawCount - animateMyIds.length, 6))
+      : 0;
+
   prevPhase = st.phase;
   prevDeckCount = st.phase === "playing" ? st.deck_count : null;
   prevOppCount = st.phase === "playing" ? st.opp_hand_count : null;
@@ -946,8 +1027,14 @@ function handleNewState(st){
   lastVersion = st.version;
   renderState(st);
 
+  if (newBout){
+    requestAnimationFrame(() => {
+      try{ animateTableBout(newBout, st); }catch{}
+    });
+  }
+
   if (animateMyIds.length || oppDrawCount > 0){
-    const delayBase = triggeredBout ? 180 : 0;
+    const delayBase = newBout ? 520 : 0;
     requestAnimationFrame(() => {
       try{ animateDeckDeals(st, animateMyIds, oppDrawCount, delayBase); }catch{}
     });
@@ -1138,8 +1225,16 @@ function onHandCardTap(card, el){
   initAudio();
   const st = gameState;
   if (st.my_idx === st.attacker){
-    if (canAttackCardJS(st, card)) sendAction({action: "attack", card_id: card.id});
-    else shakeEl(el);
+    if (!canAttackCardJS(st, card)){ shakeEl(el); return; }
+    // Защита от случайных нажатий: первый тап выбирает карту, второй — кладёт на стол.
+    if (selectedCardId === card.id){
+      selectedCardId = null;
+      sendAction({action: "attack", card_id: card.id});
+    } else {
+      selectedCardId = card.id;
+      selectedSlotIdx = null;
+      renderState(st);
+    }
     return;
   }
   if (st.my_idx === st.defender && !st.taking){
@@ -1152,9 +1247,14 @@ function onHandCardTap(card, el){
       return;
     }
     if (selectedCardId === card.id){ selectedCardId = null; renderState(st); return; }
-    if (canTrans){ selectedCardId = card.id; selectedSlotIdx = null; renderState(st); return; }
-    if (beatable.length === 1){ sendAction({action: "defend", card_id: card.id, slot_idx: beatable[0]}); return; }
-    if (beatable.length > 1){ selectedCardId = card.id; selectedSlotIdx = null; renderState(st); return; }
+    // Защита от случайных нажатий: НИКОГДА не бьём карту соперника одним тапом!
+    // Игрок должен либо перетащить карту на цель, либо выбрать карту и нажать на карту соперника.
+    if (canTrans || beatable.length > 0){
+      selectedCardId = card.id;
+      selectedSlotIdx = null;
+      renderState(st);
+      return;
+    }
     shakeEl(el);
   }
 }
@@ -1190,7 +1290,7 @@ async function sendAction(payload){
       body: JSON.stringify({code: session.code, token: session.token, ...payload})
     });
     selectedCardId = null; selectedSlotIdx = null;
-    if (res.state) handleNewState(res.state);
+    if (res.state && res.state.version > lastVersion) handleNewState(res.state);
   }catch(err){
     console.warn(err.message);
   }finally{ busyAction = false; }

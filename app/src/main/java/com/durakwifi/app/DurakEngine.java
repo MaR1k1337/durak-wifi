@@ -86,13 +86,15 @@ public class DurakEngine {
         final int id;
         final boolean took;
         final int count;
+        final int byIdx;
         final String byName;
         final List<Slot> table;
 
-        BoutInfo(int id, boolean took, int count, String byName, List<Slot> table) {
+        BoutInfo(int id, boolean took, int count, int byIdx, String byName, List<Slot> table) {
             this.id = id;
             this.took = took;
             this.count = count;
+            this.byIdx = byIdx;
             this.byName = byName;
             this.table = table;
         }
@@ -102,6 +104,7 @@ public class DurakEngine {
             put(o, "id", id);
             put(o, "took", took);
             put(o, "count", count);
+            put(o, "by_idx", byIdx);
             put(o, "by_name", byName);
             JSONArray arr = new JSONArray();
             for (Slot s : table) {
@@ -379,13 +382,13 @@ public class DurakEngine {
         if (took) {
             room.hand(defender).addAll(cards);
             sortHand(room.hand(defender), room.trumpSuit);
-            room.lastBout = new BoutInfo(room.boutSeq, true, cards.size(), room.players.get(defender).name, snap);
+            room.lastBout = new BoutInfo(room.boutSeq, true, cards.size(), defender, room.players.get(defender).name, snap);
             room.statusText = room.players.get(defender).name + " взял(а) " + cards.size() + " карт";
             nextAttacker = attacker;
         } else {
             room.discardCount += cards.size();
             room.firstDiscardDone = true;
-            room.lastBout = new BoutInfo(room.boutSeq, false, cards.size(), room.players.get(defender).name, snap);
+            room.lastBout = new BoutInfo(room.boutSeq, false, cards.size(), defender, room.players.get(defender).name, snap);
             room.statusText = "Бито! Смена хода";
             nextAttacker = defender;
         }
