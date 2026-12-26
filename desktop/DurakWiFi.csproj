@@ -9,7 +9,7 @@
     <AssemblyName>DurakWiFi</AssemblyName>
     <RootNamespace>DurakWiFi.Desktop</RootNamespace>
     <ApplicationIcon>Assets\durak.ico</ApplicationIcon>
-    <Version>0.0.8</Version>
+    <Version>0.0.9</Version>
     <Product>Дурак Wi-Fi</Product>
   </PropertyGroup>
 

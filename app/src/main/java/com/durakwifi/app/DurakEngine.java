@@ -85,14 +85,16 @@ public class DurakEngine {
     private static class BoutInfo {
         final int id;
         final boolean took;
+        final boolean passed;
         final int count;
         final int byIdx;
         final String byName;
         final List<Slot> table;
 
-        BoutInfo(int id, boolean took, int count, int byIdx, String byName, List<Slot> table) {
+        BoutInfo(int id, boolean took, boolean passed, int count, int byIdx, String byName, List<Slot> table) {
             this.id = id;
             this.took = took;
+            this.passed = passed;
             this.count = count;
             this.byIdx = byIdx;
             this.byName = byName;
@@ -103,6 +105,7 @@ public class DurakEngine {
             JSONObject o = new JSONObject();
             put(o, "id", id);
             put(o, "took", took);
+            put(o, "passed", passed);
             put(o, "count", count);
             put(o, "by_idx", byIdx);
             put(o, "by_name", byName);
@@ -367,6 +370,10 @@ public class DurakEngine {
     }
 
     private void resolveBout(Room room, boolean took) {
+        resolveBout(room, took, false);
+    }
+
+    private void resolveBout(Room room, boolean took, boolean passed) {
         room.boutSeq++;
         int defender = room.defender;
         int attacker = room.attacker;
@@ -382,13 +389,13 @@ public class DurakEngine {
         if (took) {
             room.hand(defender).addAll(cards);
             sortHand(room.hand(defender), room.trumpSuit);
-            room.lastBout = new BoutInfo(room.boutSeq, true, cards.size(), defender, room.players.get(defender).name, snap);
+            room.lastBout = new BoutInfo(room.boutSeq, true, passed, cards.size(), defender, room.players.get(defender).name, snap);
             room.statusText = room.players.get(defender).name + " взял(а) " + cards.size() + " карт";
             nextAttacker = attacker;
         } else {
             room.discardCount += cards.size();
             room.firstDiscardDone = true;
-            room.lastBout = new BoutInfo(room.boutSeq, false, cards.size(), defender, room.players.get(defender).name, snap);
+            room.lastBout = new BoutInfo(room.boutSeq, false, passed, cards.size(), defender, room.players.get(defender).name, snap);
             room.statusText = "Бито! Смена хода";
             nextAttacker = defender;
         }
@@ -434,7 +441,7 @@ public class DurakEngine {
         if (room.taking) {
             // Завершаем автоматически только по публично видимым причинам:
             // у атакующего 0 карт, стол заполнен, либо лимит карт защищающегося исчерпан.
-            // Для живого игрока иначе ждём «Отдать карты», для бота — maybeScheduleBot() с паузой 750 мс.
+            // Для живого игрока иначе ждём «Пас», для бота — maybeScheduleBot() с паузой 750 мс.
             boolean defenderLimitReached = unbeaten >= room.hand(room.defender).size();
             if (attackerEmpty || tableFull || defenderLimitReached) {
                 resolveBout(room, true);
@@ -721,12 +728,12 @@ public class DurakEngine {
         if ("pass".equals(action)) {
             if (pIdx != room.attacker || room.table.isEmpty()) return "Сейчас нельзя завершить ход";
             if (room.taking) {
-                resolveBout(room, true);
+                resolveBout(room, true, true);
                 maybeScheduleBot(room, 1150);
                 return null;
             }
             if (unbeatenCount(room) == 0) {
-                resolveBout(room, false);
+                resolveBout(room, false, true);
                 maybeScheduleBot(room, 1150);
                 return null;
             }

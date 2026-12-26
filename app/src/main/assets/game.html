@@ -346,6 +346,7 @@ input{user-select:text;-webkit-user-select:text;}
   animation:bubblePop .2s cubic-bezier(.2,1.35,.35,1);
 }
 .take-bubble.visible{display:block;}
+.take-bubble.is-pass{color:#1d6f49;}
 .take-bubble::before{
   content:"";position:absolute;
   width:9px;height:9px;background:#ffffff;
@@ -1257,6 +1258,9 @@ let prevTaking = false;
 let takeBubbleSide = null;
 let takeBubbleUntil = 0;
 let takeBubbleTimer = null;
+let passBubbleSide = null;
+let passBubbleUntil = 0;
+let passBubbleTimer = null;
 let lastPlayOrigin = null; // { cardId, rect, dragged }
 
 let dragState = null;
@@ -1296,21 +1300,79 @@ function beep(type){
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
     if (type === "play"){
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.type = "triangle"; osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(105, now + 0.055);
-      gain.gain.setValueAtTime(0.10, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-      osc.start(now); osc.stop(now + 0.07);
+      // Мягкий бумажный щелчок карты: короткий отфильтрованный шум + тёплый глухой стук
+      const nLen = Math.floor(audioCtx.sampleRate * 0.032);
+      const buf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < nLen; i++){
+        const env = Math.sin((i / nLen) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.setValueAtTime(1600, now); bp.Q.value = 1.6;
+      const ng = audioCtx.createGain();
+      ng.gain.setValueAtTime(0.085, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+      noise.connect(bp); bp.connect(ng); ng.connect(audioCtx.destination);
+      noise.start(now); noise.stop(now + 0.034);
+
+      const osc = audioCtx.createOscillator(), lp = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.exponentialRampToValueAtTime(92, now + 0.052);
+      lp.type = "lowpass"; lp.frequency.value = 650;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.058);
+      osc.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.062);
     } else if (type === "bito"){
-      [520, 680].forEach((f, i) => {
+      // Шёлковый шелест сбора карт + мягкий двойной маримба-звон (E5 → A5)
+      const nLen = Math.floor(audioCtx.sampleRate * 0.14);
+      const buf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < nLen; i++){
+        const p = i / nLen;
+        data[i] = (Math.random() * 2 - 1) * Math.sin(p * Math.PI) * (1 - p * 0.35);
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass"; bp.Q.value = 1.4;
+      bp.frequency.setValueAtTime(750, now);
+      bp.frequency.exponentialRampToValueAtTime(1900, now + 0.065);
+      bp.frequency.exponentialRampToValueAtTime(900, now + 0.13);
+      const ng = audioCtx.createGain();
+      ng.gain.setValueAtTime(0.055, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      noise.connect(bp); bp.connect(ng); ng.connect(audioCtx.destination);
+      noise.start(now); noise.stop(now + 0.145);
+
+      [659.25, 880.0].forEach((f, i) => {
+        const t = now + 0.03 + i * 0.068;
+        const o = audioCtx.createOscillator(), ov = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        ov.type = "triangle"; ov.frequency.value = f * 2;
+        const ovg = audioCtx.createGain(); ovg.gain.value = 0.08;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.068, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        o.connect(g); ov.connect(ovg); ovg.connect(g); g.connect(audioCtx.destination);
+        o.start(t); ov.start(t); o.stop(t + 0.26); ov.stop(t + 0.26);
+      });
+    } else if (type === "pass"){
+      // Мягкий тёплый деревянный/маримба стук для «Пас»
+      [440.0, 523.25].forEach((f, i) => {
+        const t = now + i * 0.042;
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.06);
+        o.type = "sine"; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.065, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
         o.connect(g); g.connect(audioCtx.destination);
-        g.gain.setValueAtTime(0.001, now + i * 0.06);
-        g.gain.linearRampToValueAtTime(0.075, now + i * 0.06 + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.14);
-        o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.15);
+        o.start(t); o.stop(t + 0.105);
       });
     } else if (type === "pop"){
       // Классический «хлопок» рта/щеки: быстрый подъём тона + крошечный щелчок
@@ -1338,63 +1400,72 @@ function beep(type){
       noise.connect(filt); filt.connect(ng); ng.connect(audioCtx.destination);
       noise.start(now); noise.stop(now + 0.014);
     } else if (type === "win"){
-      // Тёплая торжественная фанфара победы (C5 → E5 → G5 → C6 + мягкий аккорд)
-      const seq = [[523.25, 0, 0.14], [659.25, 0.11, 0.14], [783.99, 0.22, 0.16], [1046.5, 0.34, 0.56]];
+      // Тёплая акустическая мажор-нона (C5 → E5 → G5 → B5 → C6) с мягким аккордом
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 2600;
+      lp.connect(audioCtx.destination);
+      const seq = [
+        [523.25, 0.00, 0.30],
+        [659.25, 0.09, 0.34],
+        [783.99, 0.18, 0.38],
+        [987.77, 0.27, 0.42],
+        [1046.5, 0.36, 0.90]
+      ];
       seq.forEach(([f, t, d]) => {
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = "triangle"; o.frequency.value = f;
-        o.connect(g); g.connect(audioCtx.destination);
+        const o = audioCtx.createOscillator(), ov = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        ov.type = "triangle"; ov.frequency.value = f * 2;
+        const ovg = audioCtx.createGain(); ovg.gain.value = 0.05;
         g.gain.setValueAtTime(0.001, now + t);
-        g.gain.linearRampToValueAtTime(0.12, now + t + 0.018);
+        g.gain.linearRampToValueAtTime(0.095, now + t + 0.018);
         g.gain.exponentialRampToValueAtTime(0.001, now + t + d);
-        o.start(now + t); o.stop(now + t + d + 0.02);
+        o.connect(g); ov.connect(ovg); ovg.connect(g); g.connect(lp);
+        o.start(now + t); ov.start(now + t);
+        o.stop(now + t + d + 0.03); ov.stop(now + t + d + 0.03);
       });
-      [523.25, 659.25, 783.99].forEach(f => {
+      [523.25, 659.25, 783.99, 987.77].forEach(f => {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = "sine"; o.frequency.value = f;
-        o.connect(g); g.connect(audioCtx.destination);
-        g.gain.setValueAtTime(0.001, now + 0.34);
-        g.gain.linearRampToValueAtTime(0.045, now + 0.38);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
-        o.start(now + 0.34); o.stop(now + 0.94);
+        g.gain.setValueAtTime(0.001, now + 0.36);
+        g.gain.linearRampToValueAtTime(0.034, now + 0.42);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.46);
+        o.connect(g); g.connect(lp);
+        o.start(now + 0.36); o.stop(now + 1.5);
       });
     } else if (type === "lose"){
-      // Классический «грустный тромбон»: D4 → C#4 → C4 → B3 (со слайдом вниз)
+      // Мягкая тёплая минорная каденция (A4 → G4 → F4 → E4) без резкого жужжания
       const lp = audioCtx.createBiquadFilter();
-      lp.type = "lowpass"; lp.frequency.value = 920; lp.Q.value = 1.2;
+      lp.type = "lowpass"; lp.frequency.value = 1050;
       lp.connect(audioCtx.destination);
       const notes = [
-        [293.66, 293.66, 0.00, 0.24],
-        [277.18, 277.18, 0.26, 0.24],
-        [261.63, 261.63, 0.52, 0.24],
-        [246.94, 224.00, 0.78, 0.62]
+        [440.00, 0.00, 0.28],
+        [392.00, 0.24, 0.28],
+        [349.23, 0.48, 0.30],
+        [329.63, 0.74, 0.78]
       ];
-      notes.forEach(([f0, f1, t, d]) => {
+      notes.forEach(([f, t, d]) => {
         const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o1.type = "sawtooth"; o2.type = "triangle";
-        o1.frequency.setValueAtTime(f0, now + t);
-        o2.frequency.setValueAtTime(f0, now + t);
-        if (f1 !== f0){
-          o1.frequency.linearRampToValueAtTime(f1, now + t + d * 0.85);
-          o2.frequency.linearRampToValueAtTime(f1, now + t + d * 0.85);
-        }
+        o1.type = "triangle"; o2.type = "sine";
+        o1.frequency.setValueAtTime(f, now + t);
+        o2.frequency.setValueAtTime(f, now + t);
         g.gain.setValueAtTime(0.001, now + t);
-        g.gain.linearRampToValueAtTime(0.07, now + t + 0.025);
-        g.gain.setValueAtTime(0.065, now + t + d * 0.65);
+        g.gain.linearRampToValueAtTime(0.07, now + t + 0.028);
         g.gain.exponentialRampToValueAtTime(0.001, now + t + d);
         o1.connect(g); o2.connect(g); g.connect(lp);
         o1.start(now + t); o2.start(now + t);
-        o1.stop(now + t + d + 0.02); o2.stop(now + t + d + 0.02);
+        o1.stop(now + t + d + 0.03); o2.stop(now + t + d + 0.03);
       });
     } else if (type === "draw"){
-      [[392.0, 0, 0.18], [523.25, 0.16, 0.28]].forEach(([f, t, d]) => {
+      // Спокойный мягкий интервал (G4 → C5)
+      const notes = [[392.0, 0, 0.32], [523.25, 0.14, 0.56]];
+      notes.forEach(([f, t, d]) => {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = "sine"; o.frequency.value = f;
-        o.connect(g); g.connect(audioCtx.destination);
         g.gain.setValueAtTime(0.001, now + t);
-        g.gain.linearRampToValueAtTime(0.09, now + t + 0.015);
+        g.gain.linearRampToValueAtTime(0.075, now + t + 0.02);
         g.gain.exponentialRampToValueAtTime(0.001, now + t + d);
-        o.start(now + t); o.stop(now + t + d + 0.02);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + t); o.stop(now + t + d + 0.03);
       });
     }
   }catch{}
@@ -1525,12 +1596,37 @@ function renderState(st){
   $("oppAvatar").className = "avatar-card" + (oppAct ? (st.my_idx === st.attacker ? " turn-def" : " turn-atk") : "");
   $("myAvatar").className = "avatar-card my-avatar" + (myAct ? (st.my_idx === st.defender && !st.taking && uSlots.length > 0 ? " turn-def" : " turn-atk") : "");
 
-  // Облачко «Беру» рядом с аватаркой
+  // Облачко «Беру» или «Пас» рядом с аватаркой
   const tempTake = takeBubbleUntil > Date.now();
+  const tempPass = passBubbleUntil > Date.now();
   const showOppTake = (st.phase === "playing" && st.taking && st.defender !== st.my_idx) || (tempTake && takeBubbleSide === "opp");
   const showMyTake = (st.phase === "playing" && st.taking && st.defender === st.my_idx) || (tempTake && takeBubbleSide === "me");
-  $("oppTakeBubble").classList.toggle("visible", showOppTake);
-  $("myTakeBubble").classList.toggle("visible", showMyTake);
+  const showOppPass = !showOppTake && tempPass && passBubbleSide === "opp";
+  const showMyPass = !showMyTake && tempPass && passBubbleSide === "me";
+
+  const oppB = $("oppTakeBubble");
+  if (showOppTake){
+    oppB.textContent = "Беру";
+    oppB.classList.remove("is-pass");
+    oppB.classList.add("visible");
+  } else if (showOppPass){
+    oppB.textContent = "Пас";
+    oppB.classList.add("is-pass", "visible");
+  } else {
+    oppB.classList.remove("visible", "is-pass");
+  }
+
+  const myB = $("myTakeBubble");
+  if (showMyTake){
+    myB.textContent = "Беру";
+    myB.classList.remove("is-pass");
+    myB.classList.add("visible");
+  } else if (showMyPass){
+    myB.textContent = "Пас";
+    myB.classList.add("is-pass", "visible");
+  } else {
+    myB.classList.remove("visible", "is-pass");
+  }
 
   // Веер рубашек соперника (дугой вниз ∪ — как карты в руках соперника напротив)
   const mini = $("oppCardsMini");
@@ -1639,7 +1735,7 @@ function renderState(st){
       if (st.taking){
         const b = document.createElement("button");
         b.className = "dock-btn btn-give";
-        b.textContent = "Отдать";
+        b.textContent = "Пас";
         b.onclick = () => sendAction({action: "pass"});
         dl.appendChild(b);
       } else if (uSlots.length === 0){
@@ -1679,7 +1775,7 @@ function renderState(st){
       const hint = document.createElement("div");
       hint.className = "dock-hint";
       if (st.my_idx === st.attacker){
-        if (st.taking){ hint.classList.add("take"); hint.textContent = "Подкиньте или Отдать"; }
+        if (st.taking){ hint.classList.add("take"); hint.textContent = "Подкиньте или Пас"; }
         else if (!st.table.length){ hint.classList.add("atk"); hint.textContent = selectedCardId ? "Нажмите ещё раз" : "Атакуйте"; }
         else if (uSlots.length === 0){ hint.classList.add("atk"); hint.textContent = "Подкид или Бито"; }
         else hint.textContent = "Соперник думает";
@@ -2088,6 +2184,18 @@ function handleNewState(st){
       const isMeTaker = (boutOverlay.by_idx !== undefined && boutOverlay.by_idx !== null)
         ? boutOverlay.by_idx === st.my_idx
         : boutOverlay.by_name === st.my_name;
+      if (boutOverlay.passed){
+        passBubbleSide = isMeTaker ? "opp" : "me";
+        passBubbleUntil = Date.now() + 950;
+        clearTimeout(passBubbleTimer);
+        passBubbleTimer = setTimeout(() => {
+          if (Date.now() >= passBubbleUntil){
+            passBubbleSide = null;
+            if (gameState) renderState(gameState);
+          }
+        }, 980);
+        beep("pass");
+      }
       if (!wasTaking) beep("pop");
       takeBubbleSide = isMeTaker ? "me" : "opp";
       takeBubbleUntil = Date.now() + 900;
@@ -2609,12 +2717,12 @@ function saveSession(code, token, name){
 function resetToLobby(){
   cleanupDrag(false);
   stopPoll();
-  clearTimeout(boutTimer); clearTimeout(endDelayTimer); clearTimeout(takeBubbleTimer);
+  clearTimeout(boutTimer); clearTimeout(endDelayTimer); clearTimeout(takeBubbleTimer); clearTimeout(passBubbleTimer);
   const fx = $("fxLayer"); if (fx) fx.innerHTML = "";
   boutOverlay = null; boutHiddenKeys = new Set(); flyingSlotKeys = new Set(); hiddenHandIds = new Set();
   seenBoutId = null; gameState = null; lastVersion = -1; lastPlayOrigin = null;
   prevHandIds = new Set(); prevTableKeys = new Set(); prevDeckCount = null; prevPhase = null;
-  prevTaking = false; takeBubbleSide = null; takeBubbleUntil = 0;
+  prevTaking = false; takeBubbleSide = null; takeBubbleUntil = 0; passBubbleSide = null; passBubbleUntil = 0;
   selectedCardId = null; selectedSlotIdx = null;
   store.del("durak_code"); store.del("durak_token");
   session.code = ""; session.token = "";

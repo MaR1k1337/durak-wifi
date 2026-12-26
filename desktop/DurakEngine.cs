@@ -81,15 +81,17 @@ public sealed class DurakEngine
     {
         public int Id { get; }
         public bool Took { get; }
+        public bool Passed { get; }
         public int Count { get; }
         public int ByIdx { get; }
         public string ByName { get; }
         public List<Slot> Table { get; }
 
-        public BoutInfo(int id, bool took, int count, int byIdx, string byName, List<Slot> table)
+        public BoutInfo(int id, bool took, bool passed, int count, int byIdx, string byName, List<Slot> table)
         {
             Id = id;
             Took = took;
+            Passed = passed;
             Count = count;
             ByIdx = byIdx;
             ByName = byName;
@@ -104,6 +106,7 @@ public sealed class DurakEngine
             {
                 ["id"] = Id,
                 ["took"] = Took,
+                ["passed"] = Passed,
                 ["count"] = Count,
                 ["by_idx"] = ByIdx,
                 ["by_name"] = ByName,
@@ -357,7 +360,7 @@ public sealed class DurakEngine
         }
     }
 
-    private static void ResolveBout(Room room, bool took)
+    private static void ResolveBout(Room room, bool took, bool passed = false)
     {
         room.BoutSeq++;
         int defender = room.Defender;
@@ -376,7 +379,7 @@ public sealed class DurakEngine
         {
             room.Hand(defender).AddRange(cards);
             SortHand(room.Hand(defender), room.TrumpSuit);
-            room.LastBout = new BoutInfo(room.BoutSeq, true, cards.Count, defender, room.Players[defender].Name, snap);
+            room.LastBout = new BoutInfo(room.BoutSeq, true, passed, cards.Count, defender, room.Players[defender].Name, snap);
             room.StatusText = $"{room.Players[defender].Name} взял(а) {cards.Count} карт";
             nextAttacker = attacker;
         }
@@ -384,7 +387,7 @@ public sealed class DurakEngine
         {
             room.DiscardCount += cards.Count;
             room.FirstDiscardDone = true;
-            room.LastBout = new BoutInfo(room.BoutSeq, false, cards.Count, defender, room.Players[defender].Name, snap);
+            room.LastBout = new BoutInfo(room.BoutSeq, false, passed, cards.Count, defender, room.Players[defender].Name, snap);
             room.StatusText = "Бито! Смена хода";
             nextAttacker = defender;
         }
@@ -709,13 +712,13 @@ public sealed class DurakEngine
             if (pIdx != room.Attacker || room.Table.Count == 0) return "Сейчас нельзя завершить ход";
             if (room.Taking)
             {
-                ResolveBout(room, true);
+                ResolveBout(room, true, true);
                 MaybeScheduleBot(room, 1150);
                 return null;
             }
             if (UnbeatenCount(room) == 0)
             {
-                ResolveBout(room, false);
+                ResolveBout(room, false, true);
                 MaybeScheduleBot(room, 1150);
                 return null;
             }
