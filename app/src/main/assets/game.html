@@ -461,6 +461,7 @@ let prevOppCount = null;
 let prevPhase = null;
 let dragState = null;
 let suppressClickUntil = 0;
+let boutHiddenKeys = new Set();
 let selectedCardId = null;
 let selectedSlotIdx = null;
 let seenBoutId = null;
@@ -702,8 +703,14 @@ function renderState(st){
       const isTarget = !boutOverlay && st.phase === "playing" && st.my_idx === st.defender && !st.taking && !slot.defense &&
         ((selCard && canBeatJS(slot.attack, selCard, st.trump_suit)) || selectedSlotIdx === idx);
       if (isTarget) box.classList.add("targetable");
-      box.appendChild(makeCardEl(slot.attack, "atk"));
-      if (slot.defense) box.appendChild(makeCardEl(slot.defense, "dfn"));
+      const atkEl = makeCardEl(slot.attack, "atk");
+      if (boutOverlay && boutHiddenKeys.has(idx + ":a")) atkEl.style.visibility = "hidden";
+      box.appendChild(atkEl);
+      if (slot.defense){
+        const dfnEl = makeCardEl(slot.defense, "dfn");
+        if (boutOverlay && boutHiddenKeys.has(idx + ":d")) dfnEl.style.visibility = "hidden";
+        box.appendChild(dfnEl);
+      }
       if (!boutOverlay && !slot.defense) box.addEventListener("click", () => onTableSlotTap(idx));
       tg.appendChild(box);
     });
@@ -924,45 +931,79 @@ function animateTableBout(bout, st){
     ? bout.by_idx === st.my_idx
     : bout.by_name === st.my_name;
 
-  let dstEl = $("discardPill");
-  if (bout.took){
-    dstEl = isMeTaker ? $("handInner") : $("oppCardsMini");
-  }
-  const dstRect = dstEl ? dstEl.getBoundingClientRect() : null;
-  if (!dstRect) return;
-  const dstCx = dstRect.left + Math.max(16, dstRect.width / 2);
-  const dstCy = dstRect.top + Math.max(16, dstRect.height / 2);
+  const hi = $("handInner");
+  let fallbackDstEl = bout.took ? (isMeTaker ? hi : $("oppCardsMini")) : $("discardPill");
+  const fallbackRect = fallbackDstEl ? fallbackDstEl.getBoundingClientRect() : null;
+  if (!fallbackRect) return;
+  const fbCx = fallbackRect.left + Math.max(16, fallbackRect.width / 2);
+  const fbCy = fallbackRect.top + Math.max(16, fallbackRect.height / 2);
 
   const slots = Array.from(document.querySelectorAll("#tableGrid .slot"));
   const w = window.innerWidth <= 380 ? 58 : 66;
   const h = window.innerWidth <= 380 ? 86 : 98;
 
+  // Если берём мы — заранее прячем эти карты в руке, чтобы не было двойных карт и «телепорта»
+  if (bout.took && isMeTaker && hi){
+    items.forEach(item => {
+      const targetEl = hi.querySelector(`[data-card-id="${CSS.escape(item.card.id)}"]`);
+      if (targetEl) targetEl.classList.add("dealing");
+    });
+  }
+
   items.forEach((item, i) => {
     const slotEl = slots[item.slotIdx];
+    const origEl = slotEl ? slotEl.querySelector(item.isDefense ? ".pcard.dfn" : ".pcard.atk") : null;
     const sRect = slotEl ? slotEl.getBoundingClientRect() : null;
     const startX = sRect ? sRect.left + (item.isDefense ? 16 : 0) : (tgRect.left + tgRect.width / 2 - w / 2);
     const startY = sRect ? sRect.top + (item.isDefense ? 16 : 0) : (tgRect.top + tgRect.height / 2 - h / 2);
 
-    const fly = makeCardEl(item.card, "fly-card");
-    fly.style.left = `${startX}px`;
-    fly.style.top = `${startY}px`;
-    fly.style.transform = item.isDefense ? "translate(0px,0px) rotate(11deg) scale(1)" : "translate(0px,0px) rotate(0deg) scale(1)";
-    fly.style.opacity = "1";
-    document.body.appendChild(fly);
+    // Если карта летит нам в руку — целимся точно в её реальное место в руке
+    let handTargetEl = null;
+    let dstX = fbCx - w / 2;
+    let dstY = fbCy - h / 2;
+    if (bout.took && isMeTaker && hi){
+      handTargetEl = hi.querySelector(`[data-card-id="${CSS.escape(item.card.id)}"]`);
+      if (handTargetEl){
+        const hr = handTargetEl.getBoundingClientRect();
+        if (hr.width && hr.height){
+          dstX = hr.left;
+          dstY = hr.top;
+        }
+      }
+    }
 
-    const dx = dstCx - (startX + w / 2);
-    const dy = dstCy - (startY + h / 2);
-    const endScale = bout.took ? (isMeTaker ? 0.78 : 0.3) : 0.45;
-    const endRot = bout.took ? (isMeTaker ? (i % 2 === 0 ? -6 : 6) : 10) : 22;
-    const delay = 220 + i * 55;
+    const dx = dstX - startX;
+    const dy = dstY - startY;
+    const endScale = bout.took ? (isMeTaker ? 1 : 0.3) : 0.42;
+    const endRot = bout.took ? (isMeTaker ? 0 : 8) : 20;
+    const delay = 180 + i * 55;
+    const key = item.slotIdx + (item.isDefense ? ":d" : ":a");
 
     setTimeout(() => {
+      // Прячем саму карту на столе ровно в тот момент, когда она «отрывается» и летит
+      boutHiddenKeys.add(key);
+      if (origEl) origEl.style.visibility = "hidden";
+
+      const fly = makeCardEl(item.card, "fly-card");
+      fly.style.left = `${startX}px`;
+      fly.style.top = `${startY}px`;
+      fly.style.transform = item.isDefense
+        ? "translate(0px,0px) rotate(11deg) scale(1)"
+        : "translate(0px,0px) rotate(0deg) scale(1)";
+      fly.style.opacity = "1";
+      fly.style.transition = "transform .38s cubic-bezier(.22,.82,.28,1), opacity .16s ease .24s";
+      document.body.appendChild(fly);
+
       requestAnimationFrame(() => {
         fly.style.transform = `translate(${dx}px, ${dy}px) scale(${endScale}) rotate(${endRot}deg)`;
-        fly.style.opacity = "0";
+        if (!(bout.took && isMeTaker)) fly.style.opacity = "0";
       });
+
+      setTimeout(() => {
+        if (handTargetEl) handTargetEl.classList.remove("dealing");
+        fly.remove();
+      }, 410);
     }, delay);
-    setTimeout(() => fly.remove(), delay + 420);
   });
 }
 
@@ -979,14 +1020,18 @@ function handleNewState(st){
     seenBoutId = st.last_bout.id;
     newBout = st.last_bout;
     boutOverlay = st.last_bout;
+    boutHiddenKeys = new Set();
     triggeredBout = true;
     beep(boutOverlay.took ? "take" : "bito");
     vib(boutOverlay.took ? 35 : 20);
+    const boutItemCount = collectBoutCards(newBout).length;
+    const hideDelay = Math.max(900, 180 + boutItemCount * 55 + 430);
     clearTimeout(boutTimer);
     boutTimer = setTimeout(() => {
       boutOverlay = null;
+      boutHiddenKeys = new Set();
       if (gameState) renderState(gameState);
-    }, 1050);
+    }, hideDelay);
   }
   if (st.phase === "finished" && (!gameState || gameState.phase !== "finished")){
     beep("win");
@@ -1034,7 +1079,7 @@ function handleNewState(st){
   }
 
   if (animateMyIds.length || oppDrawCount > 0){
-    const delayBase = newBout ? 520 : 0;
+    const delayBase = newBout ? Math.min(620, 220 + collectBoutCards(newBout).length * 55) : 0;
     requestAnimationFrame(() => {
       try{ animateDeckDeals(st, animateMyIds, oppDrawCount, delayBase); }catch{}
     });
@@ -1348,7 +1393,7 @@ function resetToLobby(){
   cleanupDrag();
   stopPoll();
   clearTimeout(boutTimer); clearTimeout(endDelayTimer);
-  boutOverlay = null; seenBoutId = null; gameState = null; lastVersion = -1;
+  boutOverlay = null; boutHiddenKeys = new Set(); seenBoutId = null; gameState = null; lastVersion = -1;
   prevHandIds = new Set(); prevDeckCount = null; prevOppCount = null; prevPhase = null;
   selectedCardId = null; selectedSlotIdx = null;
   store.del("durak_code"); store.del("durak_token");
