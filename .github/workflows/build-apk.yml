@@ -1,4 +1,4 @@
-name: Build Durak Wi-Fi APK
+name: Build Durak Wi-Fi (Android + Desktop)
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  build-android:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -38,7 +38,7 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle :app:assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -46,15 +46,77 @@ jobs:
           name: durak-wifi-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Prepare versioned APK for Release
-        if: startsWith(github.ref, 'refs/tags/v')
+  build-desktop:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Desktop Fat JAR
+        run: gradle :desktop:fatJar --no-daemon
+
+      - name: Package Standalone Windows App (EXE + bundled JRE)
+        shell: pwsh
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk "DurakWiFi-${GITHUB_REF_NAME}.apk"
+          New-Item -ItemType Directory -Force -Path jpackage-in, dist | Out-Null
+          Copy-Item desktop/build/libs/DurakWiFi-Desktop.jar jpackage-in/
+          jpackage `
+            --type app-image `
+            --input jpackage-in `
+            --name DurakWiFi `
+            --main-jar DurakWiFi-Desktop.jar `
+            --main-class com.durakwifi.desktop.DesktopApp `
+            --dest dist `
+            --add-modules java.base,java.desktop,java.logging
+          Compress-Archive -Path dist/DurakWiFi -DestinationPath dist/DurakWiFi-Desktop-Windows.zip -Force
+
+      - name: Upload Desktop Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: durak-wifi-desktop
+          path: |
+            dist/DurakWiFi-Desktop-Windows.zip
+            desktop/build/libs/DurakWiFi-Desktop.jar
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [ build-android, build-desktop ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: durak-wifi-apk
+          path: release-files
+
+      - name: Download Desktop artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: durak-wifi-desktop
+          path: release-files
+
+      - name: Prepare versioned release files
+        run: |
+          mkdir -p out
+          cp release-files/app-debug.apk "out/DurakWiFi-${GITHUB_REF_NAME}.apk"
+          cp release-files/DurakWiFi-Desktop-Windows.zip "out/DurakWiFi-Desktop-Windows-${GITHUB_REF_NAME}.zip"
+          cp release-files/DurakWiFi-Desktop.jar "out/DurakWiFi-Desktop-${GITHUB_REF_NAME}.jar"
+          ls -lh out
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: DurakWiFi-${{ github.ref_name }}.apk
+          files: out/*
           prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true

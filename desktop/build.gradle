@@ -1,0 +1,47 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+application {
+    mainClass = 'com.durakwifi.desktop.DesktopApp'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir 'src/main/java'
+            srcDir '../app/src/main/java'
+            include 'com/durakwifi/desktop/**'
+            include 'com/durakwifi/app/DurakEngine.java'
+        }
+        resources {
+            srcDir 'src/main/resources'
+            srcDir '../app/src/main/assets'
+            include 'game.html'
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.json:json:20240303'
+}
+
+tasks.register('fatJar', Jar) {
+    archiveBaseName.set('DurakWiFi-Desktop')
+    archiveClassifier.set('')
+    archiveVersion.set('')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': 'com.durakwifi.desktop.DesktopApp'
+    }
+    from sourceSets.main.output
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}

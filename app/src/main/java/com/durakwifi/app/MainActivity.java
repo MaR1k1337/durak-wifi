@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
 
         discovery = new LanDiscovery();
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#0b3124"));
+        webView.setBackgroundColor(Color.parseColor("#3b5e7f"));
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
