@@ -68,95 +68,195 @@ input{user-select:text;-webkit-user-select:text;}
 
 /* ===== LOBBY & WAITING ===== */
 #lobby{
-  align-items:center;justify-content:flex-start;
-  overflow-y:auto;padding-left:16px;padding-right:16px;
-  padding-top:max(22px,env(safe-area-inset-top));
-  padding-bottom:max(28px,env(safe-area-inset-bottom));
-  gap:14px;
+  align-items:center;justify-content:center;
+  overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));
+  gap:16px;
+}
+@media (max-width:739px){
+  #lobby{justify-content:flex-start;padding-top:max(16px,env(safe-area-inset-top));}
 }
 .apk-bar{
-  width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;gap:8px;
+  width:100%;max-width:430px;display:flex;justify-content:space-between;align-items:center;gap:10px;
 }
 .apk-back{
   display:inline-flex;align-items:center;gap:6px;
-  background:rgba(15,28,42,.5);color:var(--text);border:1px solid var(--line);
-  border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;
+  background:rgba(12,24,38,.48);color:#e7eff7;border:1px solid rgba(255,255,255,.16);
+  border-radius:9px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;
+  transition:background-color .12s ease,border-color .12s ease;
 }
-.apk-back:hover{background:rgba(15,28,42,.7);}
-.brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px;margin-bottom:2px;}
-.brand-cards{display:flex;align-items:center;justify-content:center;height:54px;margin-bottom:4px;}
+.apk-back:hover{background:rgba(12,24,38,.72);border-color:rgba(255,255,255,.28);}
+.apk-back svg{width:15px;height:15px;}
+
+.brand{display:flex;flex-direction:column;align-items:center;gap:5px;margin:0;}
+.brand-cards{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:136px;height:78px;margin-bottom:4px;
+}
 .brand-card{
-  width:38px;height:54px;border-radius:5px;background-size:100% 100%;background-repeat:no-repeat;
-  box-shadow:0 3px 10px rgba(0,0,0,.35);
+  position:absolute;width:48px;height:68px;border-radius:6px;
+  background-color:#fcfbf7;background-size:100% 100%;background-repeat:no-repeat;
+  box-shadow:0 6px 16px rgba(0,0,0,.38);
+  transform-origin:center 120%;
 }
-.brand-card.l{transform:rotate(-12deg) translateX(7px);}
-.brand-card.r{transform:rotate(10deg) translateX(-7px);}
-.brand h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.2px;color:#fff;}
-.brand p{margin:0;font-size:13px;color:var(--muted);}
+.brand-card.l{transform:translateX(-28px) translateY(5px) rotate(-17deg);z-index:1;}
+.brand-card.m{transform:translateY(-2px) rotate(-2deg);z-index:2;}
+.brand-card.r{transform:translateX(28px) translateY(6px) rotate(16deg);z-index:3;}
+.brand-title-row{display:flex;align-items:center;gap:8px;}
+.brand h1{margin:0;font-size:31px;font-weight:800;letter-spacing:-.2px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.28);}
+.wifi-tag{
+  font-size:11.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
+  color:#1f2428;background:var(--accent);padding:3px 7px;border-radius:6px;
+  box-shadow:0 2px 0 #b1811c;transform:translateY(1px);
+}
+.brand p{margin:0;font-size:13.5px;color:#c3d3e2;}
+
+.lobby-grid{
+  width:100%;max-width:430px;display:grid;grid-template-columns:1fr;gap:16px;
+  align-items:stretch;
+}
+@media (min-width:740px){
+  .apk-bar,.lobby-grid{max-width:820px;}
+  .lobby-grid{grid-template-columns:1fr 1fr;gap:18px;}
+}
 
 .panel{
-  width:100%;max-width:420px;background:var(--panel);
-  border:1px solid var(--line);border-radius:12px;padding:16px;
-  box-shadow:0 8px 24px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:12px;
+  width:100%;max-width:430px;background:rgba(24,42,60,.94);
+  border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px 18px 16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06);
+  display:flex;flex-direction:column;gap:12px;
 }
+.lobby-grid .panel{max-width:none;}
+.panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.09);
+}
+.panel-title{
+  display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:700;color:#fff;
+}
+.panel-icon{
+  width:30px;height:30px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(217,166,58,.15);color:#f0c35e;border:1px solid rgba(217,166,58,.28);
+}
+.panel-icon.green{
+  background:rgba(43,158,99,.16);color:#5bd695;border-color:rgba(43,158,99,.32);
+}
+.panel-icon svg{width:17px;height:17px;}
+.panel-subpill{
+  font-size:11px;font-weight:700;color:#c3d3e2;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1);padding:3px 8px;border-radius:999px;white-space:nowrap;
+}
+
 .field-label{
-  font-size:11.5px;font-weight:700;color:var(--muted);
-  text-transform:uppercase;letter-spacing:.55px;margin-bottom:5px;
+  font-size:11px;font-weight:700;color:#9eb2c6;
+  text-transform:uppercase;letter-spacing:.65px;margin-bottom:5px;
 }
 .text-input{
-  width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.16);
-  background:#172838;color:#fff;font-size:15px;outline:none;
+  width:100%;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.14);
+  background:#142433;color:#fff;font-size:15px;outline:none;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.22);
+  transition:border-color .12s ease,background-color .12s ease;
 }
-.text-input:focus{border-color:var(--accent);}
-.seg-row{display:flex;gap:8px;}
+.text-input::placeholder{color:#6f869c;}
+.text-input:focus{border-color:var(--accent);background:#16293a;}
+
+.seg-row{
+  display:flex;gap:4px;padding:4px;border-radius:10px;
+  background:#142433;border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.22);
+}
 .seg-btn{
-  flex:1;padding:9px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
-  background:var(--panel-alt);color:var(--muted);font-weight:600;font-size:13.5px;
-  cursor:pointer;
+  flex:1;padding:8px 8px;border-radius:7px;border:none;
+  background:transparent;color:#9fb2c5;font-weight:700;font-size:13.5px;
+  cursor:pointer;transition:background-color .12s ease,color .12s ease,box-shadow .12s ease;
 }
 .seg-btn:hover{color:#fff;}
-.seg-btn.active{background:#f0f4f8;color:#1b2c3d;border-color:#f0f4f8;}
-
-.btn{
-  width:100%;padding:11px 16px;border-radius:8px;border:none;font-weight:700;font-size:14.5px;
-  cursor:pointer;transition:transform .08s ease,opacity .12s ease;
+.seg-btn.active{
+  background:#f4f7fa;color:#1b2c3d;
+  box-shadow:0 2px 5px rgba(0,0,0,.28);
 }
-.btn:active{transform:scale(.98);}
-.btn:disabled{opacity:.55;cursor:default;transform:none;}
-.btn-primary{background:var(--accent);color:#1d2124;}
-.btn-primary:hover{background:#e3b349;}
-.btn-secondary{background:var(--panel-alt);color:var(--text);border:1px solid rgba(255,255,255,.14);}
-.btn-secondary:hover{background:#314f6c;}
-.btn-ok{background:var(--ok);color:#fff;}
-.btn-ok:hover{background:#31b06f;}
-.btn-sm{padding:8px 13px;font-size:13px;border-radius:8px;width:auto;}
 
-.join-row{display:flex;gap:8px;}
-.join-row .text-input{text-align:center;letter-spacing:4px;font-weight:700;font-size:17px;}
-.rooms-list{display:flex;flex-direction:column;gap:8px;}
+.btn-stack{display:flex;flex-direction:column;gap:9px;margin-top:auto;padding-top:4px;}
+.btn{
+  width:100%;padding:11px 16px;border-radius:10px;border:none;font-weight:700;font-size:14.5px;
+  cursor:pointer;transition:transform .08s ease,background-color .12s ease,box-shadow .08s ease;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:translateY(1px);}
+.btn:disabled{opacity:.55;cursor:default;transform:none;}
+.btn-primary{
+  background:var(--accent);color:#1d2124;
+  box-shadow:0 3px 0 #b1811c,0 5px 12px rgba(0,0,0,.22);
+}
+.btn-primary:hover{background:#e4b54d;}
+.btn-primary:active{box-shadow:0 1px 0 #b1811c;}
+.btn-secondary{
+  background:#2d4862;color:#f0f4f8;border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 2px 0 rgba(0,0,0,.25);
+}
+.btn-secondary:hover{background:#355573;}
+.btn-ok{
+  background:var(--ok);color:#fff;
+  box-shadow:0 3px 0 #1e7448,0 5px 12px rgba(0,0,0,.2);
+}
+.btn-ok:hover{background:#33b371;}
+.btn-ok:active{box-shadow:0 1px 0 #1e7448;}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:9px;width:auto;}
+
+.rooms-wrap{
+  flex:1;min-height:112px;display:flex;flex-direction:column;
+}
+.rooms-list{display:flex;flex-direction:column;gap:8px;flex:1;}
 .room-item{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:#1a2e40;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  background:#162838;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;
 }
-.room-meta{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.room-meta{display:flex;flex-direction:column;gap:3px;min-width:0;}
 .room-meta strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;}
-.room-meta span{font-size:12px;color:var(--muted);}
-.empty-hint{font-size:13px;color:var(--muted);text-align:center;padding:4px 0;}
-.err-box{color:#f5a2a2;font-size:13px;text-align:center;min-height:16px;font-weight:600;}
+.room-meta span{font-size:12px;color:#9eb2c6;}
+.empty-state{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:#162838;border:1px dashed rgba(255,255,255,.14);border-radius:10px;
+  padding:18px 14px;text-align:center;color:#9eb2c6;font-size:13px;
+}
+.empty-state svg{width:22px;height:22px;opacity:.55;}
+.panel-divider{
+  display:flex;align-items:center;gap:10px;color:#8aa1b8;font-size:11px;
+  font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-top:2px;
+}
+.panel-divider::before,.panel-divider::after{
+  content:"";flex:1;height:1px;background:rgba(255,255,255,.1);
+}
+.join-row{display:flex;gap:8px;align-items:stretch;}
+.join-row .text-input{text-align:center;letter-spacing:6px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;}
+.err-box{color:#f6a5a5;font-size:13px;text-align:center;min-height:16px;font-weight:600;margin-top:-2px;}
 
 #waiting{align-items:center;justify-content:center;padding:24px;}
+.wait-panel{max-width:410px;text-align:center;align-items:center;padding:24px 22px;gap:14px;}
+.wait-code-box{
+  width:100%;background:#142433;border:1px solid rgba(255,255,255,.12);border-radius:12px;
+  padding:14px 12px;box-shadow:inset 0 2px 6px rgba(0,0,0,.22);
+}
 .wait-code{
-  font-size:48px;font-weight:800;letter-spacing:8px;color:#fff;
-  text-align:center;margin:4px 0;font-variant-numeric:tabular-nums;
+  font-size:48px;font-weight:800;letter-spacing:10px;color:#fff;padding-left:10px;
+  text-align:center;margin:2px 0 0;font-variant-numeric:tabular-nums;
 }
 .wait-url{
-  background:#162636;border:1px solid var(--line);border-radius:8px;
-  padding:10px 12px;font-size:13.5px;font-family:Consolas,"Courier New",monospace;
+  width:100%;background:#142433;border:1px solid rgba(255,255,255,.14);border-radius:10px;
+  padding:11px 12px;font-size:13.5px;font-family:Consolas,"Courier New",monospace;
   text-align:center;color:#cfe4f7;word-break:break-all;cursor:pointer;white-space:pre-line;
+  transition:border-color .12s ease,background-color .12s ease;
 }
-.wait-url:hover{border-color:rgba(255,255,255,.3);}
-.pulse{animation:pulse 1.6s ease-in-out infinite;}
-@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.wait-url:hover{border-color:rgba(217,166,58,.55);background:#172b3d;}
+.wait-status{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13.5px;font-weight:600;color:#ecc768;
+}
+.wait-dot{
+  width:8px;height:8px;border-radius:50%;background:#ecc768;
+  animation:pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
 
 /* ===== GAME SCREEN (FULL WINDOW, RESPONSIVE) ===== */
 #game{
@@ -259,7 +359,7 @@ input{user-select:text;-webkit-user-select:text;}
 }
 .trump-under{
   position:absolute;
-  left:calc(var(--card-w) * 0.30);
+  left:calc(var(--card-w) * 0.34);
   top:50%;
   width:calc(var(--card-w) * 0.68);
   height:calc(var(--card-h) * 0.68);
@@ -530,68 +630,108 @@ input{user-select:text;-webkit-user-select:text;}
 
 <section id="lobby" class="screen active">
   <div id="apkBar" class="apk-bar" style="display:none;">
-    <button id="apkBackBtn" class="apk-back">← Меню</button>
+    <button id="apkBackBtn" class="apk-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      <span>В меню</span>
+    </button>
     <span id="hostBadge" class="pill"></span>
   </div>
 
   <div class="brand">
     <div class="brand-cards">
       <div id="brandCardL" class="brand-card l"></div>
+      <div id="brandCardM" class="brand-card m"></div>
       <div id="brandCardR" class="brand-card r"></div>
     </div>
-    <h1>Дурак Wi-Fi</h1>
-    <p>Игра 1 на 1 в локальной сети</p>
+    <div class="brand-title-row">
+      <h1>Дурак</h1>
+      <span class="wifi-tag">Wi-Fi</span>
+    </div>
+    <p>Карточная игра 1 на 1 в локальной сети</p>
   </div>
 
-  <div class="panel">
-    <div>
-      <div class="field-label">Ваше имя</div>
-      <input id="playerName" class="text-input" maxlength="16" placeholder="Например, Игрок 1">
-    </div>
-
-    <div>
-      <div class="field-label">Режим</div>
-      <div class="seg-row">
-        <button class="seg-btn active" data-mode="podkidnoy">Подкидной</button>
-        <button class="seg-btn" data-mode="perevodnoy">Переводной</button>
+  <div class="lobby-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <div class="panel-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="12" height="16" rx="2"/><path d="M15 7h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8"/></svg>
+          </div>
+          <span>Новая партия</span>
+        </div>
+        <span class="panel-subpill">Хост</span>
       </div>
-    </div>
 
-    <div>
-      <div class="field-label">Колода</div>
-      <div class="seg-row">
-        <button class="seg-btn active" data-deck="36">36 карт</button>
-        <button class="seg-btn" data-deck="24">24 карты</button>
+      <div>
+        <div class="field-label">Ваше имя</div>
+        <input id="playerName" class="text-input" maxlength="16" placeholder="Например, Игрок 1">
       </div>
+
+      <div>
+        <div class="field-label">Режим игры</div>
+        <div class="seg-row">
+          <button class="seg-btn active" data-mode="podkidnoy">Подкидной</button>
+          <button class="seg-btn" data-mode="perevodnoy">Переводной</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Размер колоды</div>
+        <div class="seg-row">
+          <button class="seg-btn active" data-deck="36">36 карт</button>
+          <button class="seg-btn" data-deck="24">24 карты</button>
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button id="createBtn" class="btn btn-primary">Создать комнату</button>
+        <button id="botBtn" class="btn btn-secondary">Сыграть с ботом</button>
+      </div>
+      <div id="lobbyErr" class="err-box"></div>
     </div>
 
-    <button id="createBtn" class="btn btn-primary">Создать комнату</button>
-    <button id="botBtn" class="btn btn-secondary">Сыграть с ботом</button>
-    <div id="lobbyErr" class="err-box"></div>
-  </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <div class="panel-icon green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          </div>
+          <span>Присоединиться</span>
+        </div>
+        <span class="panel-subpill">Гость</span>
+      </div>
 
-  <div class="panel">
-    <div class="field-label">Открытые комнаты на сервере</div>
-    <div id="roomsList" class="rooms-list"><div class="empty-hint">Поиск комнат…</div></div>
-    <div class="field-label" style="margin-top:4px;">Вход по коду</div>
-    <div class="join-row">
-      <input id="joinCode" class="text-input" inputmode="numeric" maxlength="4" placeholder="1234">
-      <button id="joinBtn" class="btn btn-ok btn-sm" style="min-width:96px;">Войти</button>
+      <div class="rooms-wrap">
+        <div class="field-label">Открытые комнаты на сервере</div>
+        <div id="roomsList" class="rooms-list">
+          <div class="empty-state">Поиск комнат…</div>
+        </div>
+      </div>
+
+      <div class="panel-divider">или по коду</div>
+
+      <div class="join-row">
+        <input id="joinCode" class="text-input" inputmode="numeric" maxlength="4" placeholder="0000">
+        <button id="joinBtn" class="btn btn-ok btn-sm" style="min-width:104px;">Войти</button>
+      </div>
     </div>
   </div>
 </section>
 
 <section id="waiting" class="screen">
-  <div class="panel" style="text-align:center;">
-    <div class="field-label">Код комнаты</div>
-    <div id="waitCode" class="wait-code">----</div>
-    <p style="margin:0;font-size:13.5px;color:var(--muted);">
+  <div class="panel wait-panel">
+    <div class="wait-code-box">
+      <div class="field-label">Код комнаты</div>
+      <div id="waitCode" class="wait-code">----</div>
+    </div>
+    <p style="margin:0;font-size:13.5px;color:#b8cbde;line-height:1.45;">
       На втором устройстве нажмите «Найти игру» или откройте адрес (нажмите, чтобы скопировать):
     </p>
     <div id="waitUrl" class="wait-url"></div>
-    <p class="pulse" style="margin:4px 0 0;font-size:13.5px;font-weight:600;color:#e8c76b;">
-      Ожидание второго игрока…
-    </p>
+    <div class="wait-status">
+      <span class="wait-dot"></span>
+      <span>Ожидание второго игрока…</span>
+    </div>
     <button id="cancelWaitBtn" class="btn btn-secondary">Отмена</button>
   </div>
 </section>
@@ -823,22 +963,21 @@ const CardTextures = (() => {
       ctx.beginPath(); ctx.arc(14, -10, 2.2, 0, Math.PI * 2); ctx.fill();
       ctx.fillRect(-20, 13, 40, 4);
     } else {
-      // Геральдический знак валета (алебардный ромб)
+      // Геральдический знак валета (классический шеврон/гребень без ромба, чтобы не путать с бубной)
       ctx.beginPath();
-      ctx.moveTo(0, -16);
-      ctx.lineTo(14, 0);
-      ctx.lineTo(0, 16);
-      ctx.lineTo(-14, 0);
+      ctx.moveTo(-20, 8);
+      ctx.lineTo(-20, -6);
+      ctx.lineTo(-8, -6);
+      ctx.lineTo(0, -16);
+      ctx.lineTo(8, -6);
+      ctx.lineTo(20, -6);
+      ctx.lineTo(20, 8);
+      ctx.lineTo(10, 8);
+      ctx.lineTo(0, 2);
+      ctx.lineTo(-10, 8);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "#fdf8e8";
-      ctx.beginPath();
-      ctx.moveTo(0, -7);
-      ctx.lineTo(6, 0);
-      ctx.lineTo(0, 7);
-      ctx.lineTo(-6, 0);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillRect(-18, 12, 36, 4);
     }
     ctx.restore();
   }
@@ -989,7 +1128,7 @@ const CardTextures = (() => {
       return backUrl;
     },
     preload(){
-      back();
+      this.back();
       const suits = ["S","H","D","C"];
       for (const s of suits){
         for (let r = 6; r <= 14; r++){
@@ -2230,7 +2369,7 @@ async function pollRooms(){
     const list = $("roomsList");
     list.innerHTML = "";
     if (!res.rooms.length){
-      list.innerHTML = '<div class="empty-hint">Пока нет ожидающих комнат</div>';
+      list.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15h6"/></svg><span>Пока нет ожидающих комнат.<br>Создайте свою или введите код ниже.</span></div>';
     } else {
       res.rooms.forEach(r => {
         const row = document.createElement("div");
@@ -2318,9 +2457,16 @@ async function leaveRoom(){
 }
 
 /* INIT */
+const urlNameParam = new URLSearchParams(location.search).get("name");
+if (urlNameParam && urlNameParam.trim()){
+  session.name = urlNameParam.trim().slice(0, 16);
+  store.set("durak_name", session.name);
+}
+
 CardTextures.preload();
 $("brandCardL").style.backgroundImage = `url("${CardTextures.get({rank: 14, suit: "S"}, false)}")`;
-$("brandCardR").style.backgroundImage = `url("${CardTextures.get({rank: 13, suit: "H"}, false)}")`;
+$("brandCardM").style.backgroundImage = `url("${CardTextures.get({rank: 13, suit: "H"}, false)}")`;
+$("brandCardR").style.backgroundImage = `url("${CardTextures.get({rank: 12, suit: "D"}, false)}")`;
 $("discardC1").style.backgroundImage = `url("${CardTextures.back()}")`;
 $("discardC2").style.backgroundImage = `url("${CardTextures.back()}")`;
 
@@ -2358,10 +2504,15 @@ $("waitUrl").onclick = () => {
   } else if (navigator.clipboard){
     navigator.clipboard.writeText(txt).catch(()=>{});
   }
+  const el = $("waitUrl");
+  const prev = el.textContent;
+  el.textContent = "Скопировано: " + txt;
+  setTimeout(() => { if (gameState && gameState.phase === "waiting") el.textContent = prev; }, 1400);
 };
 if (window.AndroidBridge){
   $("apkBar").style.display = "flex";
-  $("apkBackBtn").textContent = window.__IS_DESKTOP ? "← Меню" : "← Меню APK";
+  const lbl = $("apkBackBtn").querySelector("span");
+  if (lbl) lbl.textContent = window.__IS_DESKTOP ? "В меню" : "Меню APK";
   $("apkBackBtn").onclick = () => window.AndroidBridge.openLauncher();
 }
 $("tableGrid").addEventListener("click", (e) => {
