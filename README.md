@@ -2,7 +2,7 @@
 
 Полноценное автономное Android-приложение карточной игры «Дурак» 1 на 1 в одной сети Wi-Fi или через мобильную точку доступа.
 
-[![Скачать APK](https://img.shields.io/badge/Download-APK%20v0.0.1--beta-2ea44f?style=for-the-badge&logo=android&logoColor=white)](https://github.com/MaR1k1337/durak-wifi/releases/download/v0.0.1-beta/DurakWiFi-v0.0.1-beta.apk)
+
 [![Все релизы](https://img.shields.io/github/v/release/MaR1k1337/durak-wifi?include_prereleases&style=for-the-badge&label=Release&color=0969da)](https://github.com/MaR1k1337/durak-wifi/releases)
 
 
