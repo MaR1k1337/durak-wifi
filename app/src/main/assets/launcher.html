@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Дурак Wi-Fi</title>
+<style>
+:root{
+  --felt-1:#14563f;--felt-2:#0b3124;--felt-3:#071f17;
+  --gold:#f5c451;--border:rgba(255,255,255,.15);--glass:rgba(8,28,21,.76);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0;padding:0;min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(circle at 50% 25%,var(--felt-1) 0%,var(--felt-2) 60%,var(--felt-3) 100%);
+  color:#f4f7f5;
+}
+.wrap{
+  max-width:420px;margin:0 auto;padding:24px 16px 32px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 4px;}
+.brand-cards{display:flex;height:50px;align-items:center;justify-content:center;margin-bottom:4px;}
+.mini-card{
+  width:36px;height:50px;border-radius:7px;background:#fff;border:1px solid #d5d8dc;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;
+  box-shadow:0 4px 10px rgba(0,0,0,.35);
+}
+.mini-card.l{transform:rotate(-14deg) translateX(6px);color:#1a1e24;}
+.mini-card.r{transform:rotate(12deg) translateX(-6px);color:#d63031;}
+h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.3px;}
+.sub{margin:0;font-size:13.5px;color:rgba(255,255,255,.72);}
+.panel{
+  background:var(--glass);border:1px solid var(--border);border-radius:18px;
+  padding:15px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 12px 28px rgba(0,0,0,.28);
+}
+.label{font-size:12px;font-weight:700;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.6px;}
+.inp{
+  width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);
+  background:rgba(255,255,255,.09);color:#fff;font-size:16px;outline:none;
+}
+.inp:focus{border-color:var(--gold);}
+.btn{
+  width:100%;padding:13px 16px;border-radius:13px;border:none;font-weight:700;font-size:15.5px;
+  cursor:pointer;
+}
+.btn:active{transform:scale(.98);}
+.btn-primary{background:linear-gradient(135deg,#f8d16a,#e5a92a);color:#1b1f16;}
+.btn-ok{background:linear-gradient(135deg,#42d689,#1f9f5d);color:#0b2316;}
+.btn-secondary{background:rgba(255,255,255,.12);color:#fff;border:1px solid var(--border);}
+.btn-danger{background:linear-gradient(135deg,#ef6363,#cb3838);color:#fff;}
+.btn-sm{padding:8px 12px;font-size:13px;border-radius:10px;width:auto;}
+.row{display:flex;gap:8px;align-items:center;}
+.host-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:12px;padding:10px 12px;
+}
+.host-meta{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.host-meta strong{font-size:14.5px;}
+.host-meta span{font-size:12px;color:rgba(255,255,255,.7);}
+.hint{font-size:12.5px;color:rgba(255,255,255,.68);line-height:1.45;}
+.ip-chip{
+  background:rgba(0,0,0,.3);border:1px dashed var(--border);border-radius:10px;
+  padding:8px 10px;font-size:13px;color:#d6f5e5;text-align:center;word-break:break-all;
+}
+.err{font-size:13px;color:#ffb4b4;font-weight:600;text-align:center;min-height:16px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-cards">
+      <div class="mini-card l">Т♠</div>
+      <div class="mini-card r">К♥</div>
+    </div>
+    <h1>Дурак Wi-Fi</h1>
+    <p class="sub">1 на 1 без интернета · Android APK</p>
+  </div>
+
+  <div class="panel">
+    <div class="label">1. Создать игру на этом телефоне (Хост)</div>
+    <input id="hostName" class="inp" maxlength="16" placeholder="Ваше имя (например, Игрок 1)">
+    <div id="hostStopped">
+      <button id="startHostBtn" class="btn btn-primary">Запустить сервер и создать</button>
+    </div>
+    <div id="hostRunning" style="display:none;flex-direction:column;gap:8px;">
+      <div id="hostIpBox" class="ip-chip"></div>
+      <div class="row">
+        <button id="openOwnBtn" class="btn btn-primary" style="flex:1;">Открыть стол</button>
+        <button id="stopHostBtn" class="btn btn-danger btn-sm">Стоп</button>
+      </div>
+    </div>
+    <div id="hostErr" class="err"></div>
+  </div>
+
+  <div class="panel">
+    <div class="label">2. Подключиться к другу в Wi-Fi</div>
+    <button id="scanBtn" class="btn btn-ok">Найти игру в сети Wi-Fi</button>
+    <div id="hostsList" class="hint" style="text-align:center;">Нажмите «Найти игру», когда первый игрок запустит сервер.</div>
+    <div class="label" style="margin-top:4px;">Или ввести IP вручную</div>
+    <div class="row">
+      <input id="manualIp" class="inp" placeholder="192.168.1.42:8080">
+      <button id="connectIpBtn" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Войти</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="hint">
+      <b>Подсказка:</b> оба телефона должны быть в одной Wi-Fi сети — или включите точку доступа на первом телефоне и подключите второй к ней (интернет не нужен).<br>
+      Если у второго игрока iPhone или нет APK, он может просто открыть адрес вида <b>http://192.168.x.x:8080</b> в браузере.
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function saveName(n){ try{ localStorage.setItem("durak_host_name", n); }catch{} }
+function loadName(){ try{ return localStorage.getItem("durak_host_name") || ""; }catch{ return ""; } }
+
+function refreshInfo(){
+  if (!window.AndroidBridge) return;
+  try{
+    const info = JSON.parse(window.AndroidBridge.getDeviceInfo());
+    if (info.hostRunning){
+      $("hostStopped").style.display = "none";
+      $("hostRunning").style.display = "flex";
+      const urls = (info.ips || []).map(ip => "http://" + ip + ":" + info.hostPort);
+      $("hostIpBox").textContent = urls.length ? ("Адрес для друга: " + urls.join(" · ")) : ("Сервер запущен на порту " + info.hostPort);
+    } else {
+      $("hostStopped").style.display = "block";
+      $("hostRunning").style.display = "none";
+    }
+  }catch(e){}
+}
+
+$("hostName").value = loadName();
+
+$("startHostBtn").onclick = () => {
+  $("hostErr").textContent = "";
+  const name = $("hostName").value.trim() || "Хост";
+  saveName(name);
+  if (!window.AndroidBridge){
+    $("hostErr").textContent = "Доступно внутри Android APK";
+    return;
+  }
+  try{
+    const res = JSON.parse(window.AndroidBridge.startHost(name));
+    if (res.ok){
+      refreshInfo();
+      window.AndroidBridge.openGameUrl(res.url);
+    } else {
+      $("hostErr").textContent = res.error || "Не удалось запустить сервер";
+    }
+  }catch(e){
+    $("hostErr").textContent = String(e);
+  }
+};
+
+$("openOwnBtn").onclick = () => {
+  if (!window.AndroidBridge) return;
+  const info = JSON.parse(window.AndroidBridge.getDeviceInfo());
+  if (info.hostRunning) window.AndroidBridge.openGameUrl(info.hostUrl);
+};
+
+$("stopHostBtn").onclick = () => {
+  if (!window.AndroidBridge) return;
+  window.AndroidBridge.stopHost();
+  refreshInfo();
+};
+
+$("scanBtn").onclick = () => {
+  if (!window.AndroidBridge) return;
+  $("scanBtn").disabled = true;
+  $("scanBtn").textContent = "Поиск в Wi-Fi…";
+  $("hostsList").textContent = "Сканируем локальную сеть (2–3 сек)…";
+  window.AndroidBridge.scanHosts();
+};
+
+window.onHostsFound = function(hosts){
+  $("scanBtn").disabled = false;
+  $("scanBtn").textContent = "Найти игру в сети Wi-Fi";
+  const box = $("hostsList");
+  box.innerHTML = "";
+  if (!hosts || !hosts.length){
+    box.textContent = "Игры не найдены. Убедитесь, что первый игрок запустил сервер, или введите его IP вручную.";
+    return;
+  }
+  hosts.forEach(h => {
+    const row = document.createElement("div");
+    row.className = "host-item";
+    const roomsTxt = h.rooms > 0 ? ("Открытых комнат: " + h.rooms) : "Готов к созданию комнаты";
+    row.innerHTML = `<div class="host-meta"><strong>${esc(h.name || "Дурак Wi-Fi")}</strong><span>${esc(h.ip)}:${esc(h.port)} · ${roomsTxt}</span></div>`;
+    const btn = document.createElement("button");
+    btn.className = "btn btn-primary btn-sm";
+    btn.textContent = "Войти";
+    btn.onclick = () => window.AndroidBridge.openGameUrl(h.url);
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+};
+
+$("connectIpBtn").onclick = () => {
+  let val = $("manualIp").value.trim();
+  if (!val) return;
+  if (!/^https?:\/\//i.test(val)) val = "http://" + val;
+  try{
+    const u = new URL(val);
+    if (!u.port) u.port = "8080";
+    if (window.AndroidBridge) window.AndroidBridge.openGameUrl(u.origin + "/");
+  }catch(e){
+    $("hostsList").textContent = "Неверный IP-адрес. Пример: 192.168.1.42:8080";
+  }
+};
+
+refreshInfo();
+</script>
+</body>
+</html>
