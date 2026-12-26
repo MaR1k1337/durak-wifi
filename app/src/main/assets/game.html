@@ -241,6 +241,43 @@ input{user-select:text;-webkit-user-select:text;}
 }
 .pcard.shake{animation:shake .26s ease;}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pcard.dragging{opacity:.22!important;filter:saturate(.35)!important;}
+.pcard.dealing{opacity:0!important;pointer-events:none;}
+.drag-ghost{
+  position:fixed;z-index:999;pointer-events:none;margin:0!important;
+  transform:scale(1.08) rotate(3deg);
+  box-shadow:0 18px 34px rgba(0,0,0,.55)!important;
+  border-color:var(--gold)!important;
+  will-change:left,top;
+}
+.slot.drag-over .pcard.atk{
+  box-shadow:0 0 0 4px #42d689,0 0 24px rgba(66,214,137,.75)!important;
+  transform:scale(1.07);
+}
+.table-grid.drag-over-table .table-empty{
+  border-color:var(--gold);
+  background:rgba(245,196,81,.12);
+  color:#ffe49c;
+}
+.table-grid.drag-over-table{
+  box-shadow:inset 0 0 0 2px rgba(245,196,81,.45);
+  border-radius:16px;
+}
+.fly-card{
+  position:fixed;z-index:900;pointer-events:none;margin:0!important;
+  transform-origin:center center;
+  will-change:transform,opacity;
+  transition:transform .38s cubic-bezier(.22,.82,.28,1),opacity .22s ease;
+}
+.fly-back{
+  position:fixed;z-index:890;pointer-events:none;
+  width:var(--card-w);height:var(--card-h);border-radius:9px;border:1.5px solid #e7edf4;
+  background:repeating-linear-gradient(45deg,#1d4e89,#1d4e89 4px,#13365f 4px,#13365f 8px);
+  box-shadow:0 6px 14px rgba(0,0,0,.45);
+  transform-origin:center center;
+  will-change:transform,opacity;
+  transition:transform .36s cubic-bezier(.22,.82,.28,1),opacity .25s ease;
+}
 
 .action-zone{
   display:flex;align-items:center;justify-content:center;gap:10px;
@@ -418,6 +455,12 @@ let serverUrls = [];
 
 let gameState = null;
 let lastVersion = -1;
+let prevHandIds = new Set();
+let prevDeckCount = null;
+let prevOppCount = null;
+let prevPhase = null;
+let dragState = null;
+let suppressClickUntil = 0;
 let selectedCardId = null;
 let selectedSlotIdx = null;
 let seenBoutId = null;
@@ -655,6 +698,7 @@ function renderState(st){
     activeTable.forEach((slot, idx) => {
       const box = document.createElement("div");
       box.className = "slot";
+      box.dataset.slotIdx = String(idx);
       const isTarget = !boutOverlay && st.phase === "playing" && st.my_idx === st.defender && !st.taking && !slot.defense &&
         ((selCard && canBeatJS(slot.attack, selCard, st.trump_suit)) || selectedSlotIdx === idx);
       if (isTarget) box.classList.add("targetable");
@@ -737,9 +781,15 @@ function renderState(st){
       selectedCardId === card.id ? "selected" : ""
     ].join(" ");
     const el = makeCardEl(card, cls);
+    el.dataset.cardId = card.id;
     el.style.marginLeft = i === 0 ? "0" : `${step - cardW}px`;
     el.style.zIndex = String(i + 1);
-    el.addEventListener("click", () => onHandCardTap(card, el));
+    el.style.touchAction = scrollable ? "pan-x" : "none";
+    el.addEventListener("pointerdown", e => startCardDrag(e, card, el));
+    el.addEventListener("click", () => {
+      if (Date.now() < suppressClickUntil) return;
+      onHandCardTap(card, el);
+    });
     hi.appendChild(el);
   });
 
@@ -778,12 +828,103 @@ function renderState(st){
   }
 }
 
+function animateDeckDeals(st, newCardIds, oppDrawCount, delayBase){
+  const deckEl = $("deckVisual");
+  if (!deckEl) return;
+  const deckRect = deckEl.getBoundingClientRect();
+  if (!deckRect.width || !deckRect.height) return;
+  const startCx = deckRect.left + deckRect.width * 0.35;
+  const startCy = deckRect.top + deckRect.height * 0.5;
+  const hi = $("handInner");
+  const baseDelay = delayBase || 0;
+
+  newCardIds.forEach((cid, i) => {
+    const targetEl = hi ? hi.querySelector(`[data-card-id="${CSS.escape(cid)}"]`) : null;
+    if (!targetEl) return;
+    const card = st.my_hand.find(c => c.id === cid);
+    if (!card) return;
+    const dst = targetEl.getBoundingClientRect();
+    if (!dst.width || !dst.height) return;
+
+    targetEl.classList.add("dealing");
+    const fly = makeCardEl(card, "fly-card");
+    fly.style.left = `${dst.left}px`;
+    fly.style.top = `${dst.top}px`;
+    const dx = startCx - (dst.left + dst.width / 2);
+    const dy = startCy - (dst.top + dst.height / 2);
+    fly.style.transform = `translate(${dx}px, ${dy}px) scale(0.56) rotate(-14deg)`;
+    fly.style.opacity = "0.9";
+    document.body.appendChild(fly);
+
+    const delay = baseDelay + i * 75;
+    setTimeout(() => {
+      requestAnimationFrame(() => {
+        fly.style.transform = "translate(0px, 0px) scale(1) rotate(0deg)";
+        fly.style.opacity = "1";
+      });
+    }, delay);
+
+    setTimeout(() => {
+      targetEl.classList.remove("dealing");
+      fly.remove();
+    }, delay + 410);
+  });
+
+  const oppEl = $("oppCardsMini");
+  const oppCount = Math.min(Math.max(0, oppDrawCount), 6);
+  if (oppCount > 0 && oppEl){
+    const oppRect = oppEl.getBoundingClientRect();
+    if (oppRect.width || oppRect.height){
+      const oCx = oppRect.left + Math.max(12, oppRect.width / 2);
+      const oCy = oppRect.top + Math.max(12, oppRect.height / 2);
+      for (let i = 0; i < oppCount; i++){
+        const back = document.createElement("div");
+        back.className = "fly-back";
+        const w = window.innerWidth <= 380 ? 58 : 66;
+        const h = window.innerWidth <= 380 ? 86 : 98;
+        back.style.left = `${startCx - w / 2}px`;
+        back.style.top = `${startCy - h / 2}px`;
+        back.style.transform = "translate(0px, 0px) scale(0.54) rotate(-8deg)";
+        back.style.opacity = "0.95";
+        document.body.appendChild(back);
+
+        const dx = oCx - startCx;
+        const dy = oCy - startCy;
+        const delay = baseDelay + 40 + i * 75;
+        setTimeout(() => {
+          requestAnimationFrame(() => {
+            back.style.transform = `translate(${dx}px, ${dy}px) scale(0.28) rotate(8deg)`;
+            back.style.opacity = "0.2";
+          });
+        }, delay);
+        setTimeout(() => back.remove(), delay + 390);
+      }
+    }
+  }
+}
+
 function handleNewState(st){
+  const isFreshPlay = st.phase === "playing" && prevPhase !== "playing";
+  const deckDecreased = prevDeckCount !== null && st.deck_count < prevDeckCount;
+  const newCardIds = (st.phase === "playing" && (isFreshPlay || deckDecreased))
+    ? st.my_hand.filter(c => isFreshPlay || !prevHandIds.has(c.id)).map(c => c.id)
+    : [];
+  const oppDrawCount = (st.phase === "playing" && (isFreshPlay || deckDecreased))
+    ? Math.max(0, isFreshPlay ? Math.min(st.opp_hand_count, 6) : Math.min(st.opp_hand_count - (prevOppCount || 0), 6))
+    : 0;
+  const tookCards = !!(st.last_bout && seenBoutId !== null && st.last_bout.id > seenBoutId && st.last_bout.took);
+  const deckDrawCount = (deckDecreased && prevDeckCount !== null) ? (prevDeckCount - st.deck_count) : 0;
+  const animateMyIds = (tookCards && st.last_bout.by_name === st.my_name && newCardIds.length > deckDrawCount)
+    ? newCardIds.slice(0, deckDrawCount)
+    : newCardIds;
+
+  let triggeredBout = false;
   if (seenBoutId === null){
     seenBoutId = st.last_bout ? st.last_bout.id : 0;
   } else if (st.last_bout && st.last_bout.id > seenBoutId){
     seenBoutId = st.last_bout.id;
     boutOverlay = st.last_bout;
+    triggeredBout = true;
     beep(boutOverlay.took ? "take" : "bito");
     vib(boutOverlay.took ? 35 : 20);
     clearTimeout(boutTimer);
@@ -796,11 +937,201 @@ function handleNewState(st){
     beep("win");
     vib(50);
   }
+
+  prevPhase = st.phase;
+  prevDeckCount = st.phase === "playing" ? st.deck_count : null;
+  prevOppCount = st.phase === "playing" ? st.opp_hand_count : null;
+  prevHandIds = new Set((st.my_hand || []).map(c => c.id));
+
   lastVersion = st.version;
   renderState(st);
+
+  if (animateMyIds.length || oppDrawCount > 0){
+    const delayBase = triggeredBout ? 180 : 0;
+    requestAnimationFrame(() => {
+      try{ animateDeckDeals(st, animateMyIds, oppDrawCount, delayBase); }catch{}
+    });
+  }
 }
 
 function shakeEl(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+
+function clearDragHighlights(){
+  document.querySelectorAll(".slot.drag-over").forEach(s => s.classList.remove("drag-over"));
+  const tg = $("tableGrid");
+  if (tg) tg.classList.remove("drag-over-table");
+}
+
+function cleanupDrag(){
+  if (!dragState) return;
+  if (dragState.ghost) dragState.ghost.remove();
+  if (dragState.el) dragState.el.classList.remove("dragging");
+  clearDragHighlights();
+  window.removeEventListener("pointermove", onDragMove);
+  window.removeEventListener("pointerup", onDragEnd);
+  window.removeEventListener("pointercancel", onDragEnd);
+  dragState = null;
+}
+
+function findDropSlot(clientX, clientY, st, card){
+  const pad = 16;
+  const slots = Array.from(document.querySelectorAll("#tableGrid .slot"));
+  let best = null;
+  let bestDist = Infinity;
+  for (const box of slots){
+    const idx = Number(box.dataset.slotIdx);
+    const slot = st.table[idx];
+    if (!slot || slot.defense) continue;
+    const r = box.getBoundingClientRect();
+    if (clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad){
+      const dist = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2));
+      if (dist < bestDist){
+        bestDist = dist;
+        best = {box, idx, canBeat: canBeatJS(slot.attack, card, st.trump_suit)};
+      }
+    }
+  }
+  return best;
+}
+
+function isOverTable(clientX, clientY){
+  const tg = $("tableGrid");
+  if (!tg) return false;
+  const r = tg.getBoundingClientRect();
+  return clientX >= r.left - 12 && clientX <= r.right + 12 && clientY >= r.top - 16 && clientY <= r.bottom + 16;
+}
+
+function startCardDrag(e, card, el){
+  if (e.button !== undefined && e.button !== 0) return;
+  if (!gameState || gameState.phase !== "playing" || boutOverlay || busyAction) return;
+  if (dragState) cleanupDrag();
+  initAudio();
+  const rect = el.getBoundingClientRect();
+  dragState = {
+    pointerId: e.pointerId,
+    card,
+    el,
+    startX: e.clientX,
+    startY: e.clientY,
+    offsetX: e.clientX - rect.left,
+    offsetY: e.clientY - rect.top,
+    width: rect.width,
+    height: rect.height,
+    active: false,
+    ghost: null
+  };
+  window.addEventListener("pointermove", onDragMove, {passive: false});
+  window.addEventListener("pointerup", onDragEnd);
+  window.addEventListener("pointercancel", onDragEnd);
+}
+
+function onDragMove(e){
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
+  const dist = Math.hypot(dx, dy);
+
+  if (!dragState.active){
+    if (dist < 10) return;
+    const hi = $("handInner");
+    const isScrollable = hi && hi.classList.contains("scrollable");
+    // Если рука прокручивается, горизонтальный свайп отдаём скроллу.
+    if (isScrollable && Math.abs(dx) > Math.abs(dy) * 1.15 && dy > -14){
+      cleanupDrag();
+      return;
+    }
+    dragState.active = true;
+    const st = gameState;
+    const ghost = makeCardEl(dragState.card, "drag-ghost");
+    ghost.style.width = `${dragState.width}px`;
+    ghost.style.height = `${dragState.height}px`;
+    ghost.style.left = `${e.clientX - dragState.offsetX}px`;
+    ghost.style.top = `${e.clientY - dragState.offsetY}px`;
+    document.body.appendChild(ghost);
+    dragState.ghost = ghost;
+    dragState.el.classList.add("dragging");
+
+    // Подсветим подходящие карты соперника при перетаскивании в защите
+    if (st && st.my_idx === st.defender && !st.taking){
+      selectedCardId = dragState.card.id;
+      document.querySelectorAll("#tableGrid .slot").forEach(box => {
+        const idx = Number(box.dataset.slotIdx);
+        const slot = st.table[idx];
+        if (slot && !slot.defense && canBeatJS(slot.attack, dragState.card, st.trump_suit)){
+          box.classList.add("targetable");
+        }
+      });
+    }
+  }
+
+  e.preventDefault();
+  dragState.ghost.style.left = `${e.clientX - dragState.offsetX}px`;
+  dragState.ghost.style.top = `${e.clientY - dragState.offsetY}px`;
+
+  clearDragHighlights();
+  const st = gameState;
+  if (!st || st.phase !== "playing" || boutOverlay) return;
+  if (st.my_idx === st.defender && !st.taking){
+    const hit = findDropSlot(e.clientX, e.clientY, st, dragState.card);
+    if (hit && hit.canBeat){
+      hit.box.classList.add("drag-over");
+    } else if (canTransferCardJS(st, dragState.card) && isOverTable(e.clientX, e.clientY)){
+      $("tableGrid").classList.add("drag-over-table");
+    }
+  } else if (st.my_idx === st.attacker && canAttackCardJS(st, dragState.card) && isOverTable(e.clientX, e.clientY)){
+    $("tableGrid").classList.add("drag-over-table");
+  }
+}
+
+function onDragEnd(e){
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  const ds = dragState;
+  const wasActive = ds.active;
+  const st = gameState;
+  const card = ds.card;
+  const el = ds.el;
+  const endX = e.clientX;
+  const endY = e.clientY;
+  cleanupDrag();
+
+  if (!wasActive){
+    return;
+  }
+
+  suppressClickUntil = Date.now() + 260;
+  if (!st || st.phase !== "playing" || boutOverlay || busyAction) return;
+
+  if (st.my_idx === st.defender && !st.taking){
+    const hit = findDropSlot(endX, endY, st, card);
+    if (hit){
+      if (hit.canBeat){
+        selectedCardId = null; selectedSlotIdx = null;
+        sendAction({action: "defend", card_id: card.id, slot_idx: hit.idx});
+      } else {
+        selectedCardId = null;
+        shakeEl(hit.box);
+        if (st) renderState(st);
+      }
+      return;
+    }
+    if (canTransferCardJS(st, card) && isOverTable(endX, endY)){
+      selectedCardId = null; selectedSlotIdx = null;
+      sendAction({action: "transfer", card_id: card.id});
+      return;
+    }
+    selectedCardId = null;
+    renderState(st);
+    return;
+  }
+
+  if (st.my_idx === st.attacker && isOverTable(endX, endY)){
+    if (canAttackCardJS(st, card)){
+      sendAction({action: "attack", card_id: card.id});
+    } else {
+      shakeEl(el);
+    }
+  }
+}
 
 function onHandCardTap(card, el){
   if (!gameState || gameState.phase !== "playing" || boutOverlay || busyAction) return;
@@ -914,9 +1245,11 @@ function saveSession(code, token, name){
 }
 
 function resetToLobby(){
+  cleanupDrag();
   stopPoll();
   clearTimeout(boutTimer); clearTimeout(endDelayTimer);
   boutOverlay = null; seenBoutId = null; gameState = null; lastVersion = -1;
+  prevHandIds = new Set(); prevDeckCount = null; prevOppCount = null; prevPhase = null;
   selectedCardId = null; selectedSlotIdx = null;
   store.del("durak_code"); store.del("durak_token");
   session.code = ""; session.token = "";
