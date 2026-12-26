@@ -52,42 +52,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          dotnet-version: '8.0.x'
 
-      - name: Set up Gradle 8.7
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
-      - name: Build Desktop Fat JAR
-        run: gradle :desktop:fatJar --no-daemon
-
-      - name: Package Standalone Windows App (EXE + bundled JRE)
+      - name: Publish Standalone Windows EXE (WebView2)
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path jpackage-in, dist | Out-Null
-          Copy-Item desktop/build/libs/DurakWiFi-Desktop.jar jpackage-in/
-          jpackage `
-            --type app-image `
-            --input jpackage-in `
-            --name DurakWiFi `
-            --main-jar DurakWiFi-Desktop.jar `
-            --main-class com.durakwifi.desktop.DesktopApp `
-            --dest dist `
-            --add-modules java.base,java.desktop,java.logging
-          Compress-Archive -Path dist/DurakWiFi -DestinationPath dist/DurakWiFi-Desktop-Windows.zip -Force
+          dotnet publish desktop/DurakWiFi.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            -o dist/DurakWiFi
 
-      - name: Upload Desktop Windows artifact
+      - name: Upload Desktop EXE artifact
         uses: actions/upload-artifact@v4
         with:
           name: durak-wifi-desktop
-          path: |
-            dist/DurakWiFi-Desktop-Windows.zip
-            desktop/build/libs/DurakWiFi-Desktop.jar
+          path: dist/DurakWiFi/DurakWiFi.exe
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -100,7 +85,7 @@ jobs:
           name: durak-wifi-apk
           path: release-files
 
-      - name: Download Desktop artifacts
+      - name: Download Desktop artifact
         uses: actions/download-artifact@v4
         with:
           name: durak-wifi-desktop
@@ -110,8 +95,7 @@ jobs:
         run: |
           mkdir -p out
           cp "$(find release-files -name 'app-debug.apk' | head -n 1)" "out/DurakWiFi-${GITHUB_REF_NAME}.apk"
-          cp "$(find release-files -name 'DurakWiFi-Desktop-Windows.zip' | head -n 1)" "out/DurakWiFi-Desktop-Windows-${GITHUB_REF_NAME}.zip"
-          cp "$(find release-files -name 'DurakWiFi-Desktop.jar' | head -n 1)" "out/DurakWiFi-Desktop-${GITHUB_REF_NAME}.jar"
+          cp "$(find release-files -name 'DurakWiFi.exe' | head -n 1)" "out/DurakWiFi-Windows-${GITHUB_REF_NAME}.exe"
           ls -lh out
 
       - name: Publish GitHub Release

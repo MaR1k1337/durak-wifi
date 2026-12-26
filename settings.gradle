@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "DurakWiFi"
-include ':app', ':desktop'
+include ':app'

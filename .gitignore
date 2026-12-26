@@ -2,6 +2,9 @@
 build/
 app/build/
 desktop/build/
+desktop/bin/
+desktop/obj/
+dist/
 local.properties
 *.iml
 .idea/

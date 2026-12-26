@@ -6,87 +6,119 @@
 <title>Дурак Wi-Fi</title>
 <style>
 :root{
-  --felt-1:#4c7397;--felt-2:#3b5e7f;--felt-3:#2b4763;
-  --gold:#f3c452;--border:rgba(255,255,255,.16);--glass:rgba(16,32,48,.76);
+  --bg-top:#44698a;
+  --bg-mid:#345472;
+  --bg-bot:#263f58;
+  --panel:#21374d;
+  --panel-alt:#29435c;
+  --line:rgba(255,255,255,.12);
+  --accent:#d9a63a;
+  --ok:#2b9e63;
+  --danger:#cc3d3d;
+  --text:#f0f4f8;
+  --muted:#b4c4d4;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{
   margin:0;padding:0;min-height:100vh;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  background:radial-gradient(circle at 50% 25%,var(--felt-1) 0%,var(--felt-2) 60%,var(--felt-3) 100%);
-  color:#f4f7f5;
+  font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+  background-color:var(--bg-bot);
+  background-image:radial-gradient(ellipse 90% 75% at 50% 30%,var(--bg-top) 0%,var(--bg-mid) 58%,var(--bg-bot) 100%);
+  color:var(--text);
 }
 .wrap{
-  max-width:420px;margin:0 auto;padding:24px 16px 32px;
+  max-width:440px;margin:0 auto;padding:28px 16px 34px;
   display:flex;flex-direction:column;gap:14px;
 }
-.brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 4px;}
-.brand-cards{display:flex;height:50px;align-items:center;justify-content:center;margin-bottom:4px;}
+@media (min-width:760px){
+  .wrap{padding-top:46px;}
+}
+.brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:4px;}
+.brand-cards{display:flex;height:54px;align-items:center;justify-content:center;margin-bottom:6px;}
 .mini-card{
-  width:36px;height:50px;border-radius:7px;background:#fff;border:1px solid #d5d8dc;
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;
-  box-shadow:0 4px 10px rgba(0,0,0,.35);
+  width:38px;height:52px;border-radius:5px;background:#fcfbf7;border:1px solid #c2cbd4;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:800;font-size:15px;line-height:1.05;
+  box-shadow:0 3px 10px rgba(0,0,0,.32);
 }
-.mini-card.l{transform:rotate(-14deg) translateX(6px);color:#1a1e24;}
-.mini-card.r{transform:rotate(12deg) translateX(-6px);color:#d63031;}
-h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.3px;}
-.sub{margin:0;font-size:13.5px;color:rgba(255,255,255,.72);}
+.mini-card svg{width:14px;height:14px;margin-top:2px;}
+.mini-card.l{transform:rotate(-12deg) translateX(7px);color:#1a2029;}
+.mini-card.r{transform:rotate(10deg) translateX(-7px);color:#c82328;}
+h1{margin:0;font-size:27px;font-weight:700;letter-spacing:.2px;color:#fff;}
+.sub{margin:0;font-size:13px;color:var(--muted);}
+
 .panel{
-  background:var(--glass);border:1px solid var(--border);border-radius:18px;
-  padding:15px;display:flex;flex-direction:column;gap:10px;
-  box-shadow:0 12px 28px rgba(0,0,0,.28);
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:16px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
 }
-.label{font-size:12px;font-weight:700;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.6px;}
+.label{
+  font-size:11.5px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.55px;
+}
 .inp{
-  width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);
-  background:rgba(255,255,255,.09);color:#fff;font-size:16px;outline:none;
+  width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.16);
+  background:#172838;color:#fff;font-size:15px;outline:none;font-family:inherit;
 }
-.inp:focus{border-color:var(--gold);}
+.inp:focus{border-color:var(--accent);}
 .btn{
-  width:100%;padding:13px 16px;border-radius:13px;border:none;font-weight:700;font-size:15.5px;
-  cursor:pointer;
+  width:100%;padding:11px 16px;border-radius:8px;border:none;font-weight:700;font-size:14.5px;
+  cursor:pointer;font-family:inherit;transition:transform .08s ease,background-color .1s ease;
 }
 .btn:active{transform:scale(.98);}
-.btn-primary{background:linear-gradient(135deg,#f8d16a,#e5a92a);color:#1b1f16;}
-.btn-ok{background:linear-gradient(135deg,#42d689,#1f9f5d);color:#0b2316;}
-.btn-secondary{background:rgba(255,255,255,.12);color:#fff;border:1px solid var(--border);}
-.btn-danger{background:linear-gradient(135deg,#ef6363,#cb3838);color:#fff;}
-.btn-sm{padding:8px 12px;font-size:13px;border-radius:10px;width:auto;}
+.btn:disabled{opacity:.55;cursor:default;}
+.btn-primary{background:var(--accent);color:#1d2124;}
+.btn-primary:hover{background:#e3b349;}
+.btn-ok{background:var(--ok);color:#fff;}
+.btn-ok:hover{background:#31b06f;}
+.btn-secondary{background:var(--panel-alt);color:var(--text);border:1px solid rgba(255,255,255,.14);}
+.btn-secondary:hover{background:#314f6c;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-danger:hover{background:#dc4b4b;}
+.btn-sm{padding:8px 12px;font-size:13px;border-radius:8px;width:auto;white-space:nowrap;}
 .row{display:flex;gap:8px;align-items:center;}
+
 .host-item{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:12px;padding:10px 12px;
+  background:#1a2e40;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
 }
 .host-meta{display:flex;flex-direction:column;gap:2px;min-width:0;}
-.host-meta strong{font-size:14.5px;}
-.host-meta span{font-size:12px;color:rgba(255,255,255,.7);}
-.hint{font-size:12.5px;color:rgba(255,255,255,.68);line-height:1.45;}
+.host-meta strong{font-size:14px;color:#fff;}
+.host-meta span{font-size:12px;color:var(--muted);}
+
+.ip-row{display:flex;gap:8px;align-items:stretch;}
 .ip-chip{
-  background:rgba(0,0,0,.3);border:1px dashed var(--border);border-radius:10px;
-  padding:8px 10px;font-size:13px;color:#d6f5e5;text-align:center;word-break:break-all;
+  flex:1;background:#162636;border:1px solid var(--line);border-radius:8px;
+  padding:8px 10px;font-size:13px;font-family:Consolas,"Courier New",monospace;
+  color:#cfe4f7;display:flex;align-items:center;justify-content:center;
+  word-break:break-all;text-align:center;
 }
-.err{font-size:13px;color:#ffb4b4;font-weight:600;text-align:center;min-height:16px;}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.45;}
+.err{font-size:13px;color:#f5a2a2;font-weight:600;text-align:center;min-height:16px;}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="brand">
     <div class="brand-cards">
-      <div class="mini-card l">Т♠</div>
-      <div class="mini-card r">К♥</div>
+      <div class="mini-card l">Т<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 6.5 3 10.2 3 14.5A4.7 4.7 0 0 0 7.7 19c1.5 0 2.7-.6 3.5-1.6-.2 2.2-.9 3.6-2.2 4.6h6c-1.3-1-2-2.4-2.2-4.6.8 1 2 1.6 3.5 1.6A4.7 4.7 0 0 0 21 14.5C21 10.2 15 6.5 12 2z"/></svg></div>
+      <div class="mini-card r">К<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.3l-1.4-1.3C5.4 15.4 2 12.3 2 8.5A5.5 5.5 0 0 1 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3 5.5 5.5 0 0 1 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.3z"/></svg></div>
     </div>
     <h1>Дурак Wi-Fi</h1>
-    <p class="sub">1 на 1 без интернета · Android APK</p>
+    <p id="subTitle" class="sub">Игра 1 на 1 по Wi-Fi · Android</p>
   </div>
 
   <div class="panel">
-    <div class="label">1. Создать игру на этом телефоне (Хост)</div>
+    <div id="hostTitle" class="label">1. Создать игру на этом устройстве (Хост)</div>
     <input id="hostName" class="inp" maxlength="16" placeholder="Ваше имя (например, Игрок 1)">
     <div id="hostStopped">
       <button id="startHostBtn" class="btn btn-primary">Запустить сервер и создать</button>
     </div>
     <div id="hostRunning" style="display:none;flex-direction:column;gap:8px;">
-      <div id="hostIpBox" class="ip-chip"></div>
+      <div class="ip-row">
+        <div id="hostIpBox" class="ip-chip"></div>
+        <button id="copyIpBtn" class="btn btn-secondary btn-sm">Копировать</button>
+      </div>
       <div class="row">
         <button id="openOwnBtn" class="btn btn-primary" style="flex:1;">Открыть стол</button>
         <button id="stopHostBtn" class="btn btn-danger btn-sm">Стоп</button>
@@ -102,26 +134,33 @@ h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.3px;}
     <div class="label" style="margin-top:4px;">Или ввести IP вручную</div>
     <div class="row">
       <input id="manualIp" class="inp" placeholder="192.168.1.42:8080">
-      <button id="connectIpBtn" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Войти</button>
+      <button id="connectIpBtn" class="btn btn-secondary btn-sm">Войти</button>
     </div>
   </div>
 
   <div class="panel">
     <div class="hint">
-      <b>Подсказка:</b> оба телефона должны быть в одной Wi-Fi сети — или включите точку доступа на первом телефоне и подключите второй к ней (интернет не нужен).<br>
-      Если у второго игрока iPhone или нет APK, он может просто открыть адрес вида <b>http://192.168.x.x:8080</b> в браузере.
+      Оба устройства должны быть в одной Wi-Fi сети или подключены к одной точке доступа (интернет не нужен).
+      Второй игрок также может открыть адрес вида <b>http://192.168.x.x:8080</b> в обычном браузере.
     </div>
   </div>
 </div>
 
 <script>
 const $ = id => document.getElementById(id);
+let currentIpUrl = "";
+
 function esc(s){
   return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 }
 
 function saveName(n){ try{ localStorage.setItem("durak_host_name", n); }catch{} }
 function loadName(){ try{ return localStorage.getItem("durak_host_name") || ""; }catch{ return ""; } }
+
+if (window.__IS_DESKTOP){
+  $("subTitle").textContent = "Игра 1 на 1 по Wi-Fi · ПК ↔ Android";
+  $("hostTitle").textContent = "1. Создать игру на этом ПК (Хост)";
+}
 
 function refreshInfo(){
   if (!window.AndroidBridge) return;
@@ -131,10 +170,12 @@ function refreshInfo(){
       $("hostStopped").style.display = "none";
       $("hostRunning").style.display = "flex";
       const urls = (info.ips || []).map(ip => "http://" + ip + ":" + info.hostPort);
-      $("hostIpBox").textContent = urls.length ? ("Адрес для друга: " + urls.join(" · ")) : ("Сервер запущен на порту " + info.hostPort);
+      currentIpUrl = urls.length ? urls[0] : ("http://127.0.0.1:" + info.hostPort);
+      $("hostIpBox").textContent = urls.length ? urls.join(" · ") : ("Порт " + info.hostPort);
     } else {
       $("hostStopped").style.display = "block";
       $("hostRunning").style.display = "none";
+      currentIpUrl = "";
     }
   }catch(e){}
 }
@@ -143,10 +184,10 @@ $("hostName").value = loadName();
 
 $("startHostBtn").onclick = () => {
   $("hostErr").textContent = "";
-  const name = $("hostName").value.trim() || "Хост";
+  const name = $("hostName").value.trim() || (window.__IS_DESKTOP ? "ПК Хост" : "Хост");
   saveName(name);
   if (!window.AndroidBridge){
-    $("hostErr").textContent = "Доступно внутри Android APK";
+    $("hostErr").textContent = "Доступно внутри приложения";
     return;
   }
   try{
@@ -160,6 +201,15 @@ $("startHostBtn").onclick = () => {
   }catch(e){
     $("hostErr").textContent = String(e);
   }
+};
+
+$("copyIpBtn").onclick = () => {
+  if (!currentIpUrl || !window.AndroidBridge) return;
+  window.AndroidBridge.copyText(currentIpUrl);
+  const btn = $("copyIpBtn");
+  const prev = btn.textContent;
+  btn.textContent = "Скопировано";
+  setTimeout(() => { btn.textContent = prev; }, 1400);
 };
 
 $("openOwnBtn").onclick = () => {

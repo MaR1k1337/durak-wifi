@@ -424,8 +424,8 @@ public class DurakEngine {
         room.updatedAt = System.currentTimeMillis();
     }
 
-    private void checkAutoFinishBout(Room room) {
-        if (!"playing".equals(room.phase) || room.table.isEmpty()) return;
+    private boolean checkAutoFinishBout(Room room) {
+        if (!"playing".equals(room.phase) || room.table.isEmpty()) return false;
         int unbeaten = unbeatenCount(room);
         boolean attackerEmpty = room.hand(room.attacker).isEmpty();
         boolean defenderEmpty = room.hand(room.defender).isEmpty();
@@ -438,6 +438,7 @@ public class DurakEngine {
             boolean defenderLimitReached = unbeaten >= room.hand(room.defender).size();
             if (attackerEmpty || tableFull || defenderLimitReached) {
                 resolveBout(room, true);
+                return true;
             }
         } else if (unbeaten == 0) {
             // Не вызываем resolveBout(false) по !canAttackerAddMore(), чтобы не палить руку.
@@ -445,8 +446,10 @@ public class DurakEngine {
             // Для бота ход «pass» выполнит maybeScheduleBot() с паузой 750 мс.
             if (attackerEmpty || defenderEmpty || tableFull) {
                 resolveBout(room, false);
+                return true;
             }
         }
+        return false;
     }
 
     private static int cardValue(Card c, String trumpSuit) {
@@ -581,6 +584,10 @@ public class DurakEngine {
     }
 
     private void maybeScheduleBot(final Room room) {
+        maybeScheduleBot(room, 750);
+    }
+
+    private void maybeScheduleBot(final Room room, final int delayMs) {
         if (!room.vsBot || !"playing".equals(room.phase) || room.botBusy) return;
         boolean needsBot =
                 (room.attacker == 1 && (room.table.isEmpty() || room.taking || unbeatenCount(room) == 0))
@@ -588,11 +595,12 @@ public class DurakEngine {
         if (!needsBot) return;
         room.botBusy = true;
         final String code = room.code;
+        final int wait = Math.max(200, delayMs);
         Thread t = new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    Thread.sleep(750);
+                    Thread.sleep(wait);
                 } catch (InterruptedException ignored) {
                     return;
                 }
@@ -647,8 +655,8 @@ public class DurakEngine {
             room.statusText = room.players.get(pIdx).name + ": " + rankName(card.rank);
             room.version++;
             room.updatedAt = System.currentTimeMillis();
-            if (room.taking) checkAutoFinishBout(room);
-            maybeScheduleBot(room);
+            boolean resolved = room.taking && checkAutoFinishBout(room);
+            maybeScheduleBot(room, resolved ? 1150 : 750);
             return null;
         }
 
@@ -694,8 +702,8 @@ public class DurakEngine {
             slot.defense = card;
             room.version++;
             room.updatedAt = System.currentTimeMillis();
-            checkAutoFinishBout(room);
-            maybeScheduleBot(room);
+            boolean resolved = checkAutoFinishBout(room);
+            maybeScheduleBot(room, resolved ? 1150 : 750);
             return null;
         }
 
@@ -705,8 +713,8 @@ public class DurakEngine {
             room.statusText = room.players.get(pIdx).name + " берёт карты";
             room.version++;
             room.updatedAt = System.currentTimeMillis();
-            checkAutoFinishBout(room);
-            maybeScheduleBot(room);
+            boolean resolved = checkAutoFinishBout(room);
+            maybeScheduleBot(room, resolved ? 1150 : 750);
             return null;
         }
 
@@ -714,12 +722,12 @@ public class DurakEngine {
             if (pIdx != room.attacker || room.table.isEmpty()) return "Сейчас нельзя завершить ход";
             if (room.taking) {
                 resolveBout(room, true);
-                maybeScheduleBot(room);
+                maybeScheduleBot(room, 1150);
                 return null;
             }
             if (unbeatenCount(room) == 0) {
                 resolveBout(room, false);
-                maybeScheduleBot(room);
+                maybeScheduleBot(room, 1150);
                 return null;
             }
             return "Не все карты побиты";
