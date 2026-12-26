@@ -151,7 +151,7 @@ h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.2px;color:#fff;text-
   flex:1;background:#142433;border:1px solid rgba(255,255,255,.14);border-radius:10px;
   padding:9px 12px;font-size:13px;font-family:Consolas,"Courier New",monospace;
   color:#cfe4f7;display:flex;align-items:center;justify-content:center;
-  word-break:break-all;text-align:center;
+  white-space:pre-line;word-break:normal;text-align:center;line-height:1.45;
 }
 
 .hosts-wrap{
@@ -316,7 +316,7 @@ function refreshInfo(){
       $("hostRunning").style.display = "flex";
       const urls = (info.ips || []).map(ip => "http://" + ip + ":" + info.hostPort);
       currentIpUrl = urls.length ? urls[0] : ("http://127.0.0.1:" + info.hostPort);
-      $("hostIpBox").textContent = urls.length ? urls.join(" · ") : ("Порт " + info.hostPort);
+      $("hostIpBox").textContent = urls.length ? urls.join("\n") : ("Порт " + info.hostPort);
     } else {
       pill.classList.remove("on");
       txt.textContent = "Не запущен";

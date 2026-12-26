@@ -47,6 +47,9 @@ public class LanDiscovery {
                 NetworkInterface nic = nics.nextElement();
                 if (!nic.isUp() || nic.isLoopback()) continue;
                 String name = nic.getName() == null ? "" : nic.getName().toLowerCase(Locale.US);
+                if (name.contains("tun") || name.contains("tap") || name.contains("vpn")
+                        || name.contains("wg") || name.contains("ppp") || name.contains("rmnet")
+                        || name.contains("dummy") || name.contains("ccmni") || name.contains("pdp")) continue;
                 boolean isWifiLike = name.contains("wlan") || name.contains("ap") || name.contains("swlan")
                         || name.contains("tether") || name.contains("eth") || name.contains("rndis");
                 Enumeration<InetAddress> addrs = nic.getInetAddresses();

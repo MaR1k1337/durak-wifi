@@ -38,9 +38,11 @@
 }
 @media (min-width:760px) and (min-height:600px){
   :root{
-    --card-w:88px;--card-h:126px;
-    --hand-w:94px;--hand-h:134px;
-    --deck-side:116px;
+    --card-w:clamp(98px, min(10.6vw, 15.5vh), 146px);
+    --card-h:calc(var(--card-w) * 1.43);
+    --hand-w:clamp(106px, min(11.4vw, 16.5vh), 156px);
+    --hand-h:calc(var(--hand-w) * 1.43);
+    --deck-side:clamp(120px, 12vw, 180px);
   }
 }
 
@@ -293,18 +295,18 @@ input{user-select:text;-webkit-user-select:text;}
 }
 .opp-seat{
   position:relative;display:flex;flex-direction:column;align-items:center;
-  min-width:130px;padding-bottom:16px;
+  min-width:130px;padding-bottom:18px;
 }
 .opp-cards-fan{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%);
-  display:flex;align-items:flex-end;justify-content:center;
+  display:flex;align-items:flex-start;justify-content:center;
   height:40px;pointer-events:none;z-index:1;
 }
 .back-mini{
   width:26px;height:37px;border-radius:3px;
   background-size:100% 100%;background-repeat:no-repeat;
-  box-shadow:0 1px 4px rgba(0,0,0,.35);
-  transform-origin:center bottom;
+  box-shadow:0 2px 5px rgba(0,0,0,.36);
+  transform-origin:center top;
 }
 .avatar-card{
   position:relative;z-index:2;
@@ -332,14 +334,51 @@ input{user-select:text;-webkit-user-select:text;}
   font-variant-numeric:tabular-nums;box-shadow:0 2px 5px rgba(0,0,0,.35);
 }
 
+/* "Беру" speech bubble next to avatars */
+.take-bubble{
+  position:absolute;z-index:35;
+  background:#ffffff;color:#c92828;
+  border:1.5px solid #dde3ea;border-radius:12px;
+  padding:5px 12px;font-size:14px;font-weight:800;letter-spacing:.15px;
+  box-shadow:0 4px 12px rgba(0,0,0,.28);
+  white-space:nowrap;pointer-events:none;
+  display:none;
+  animation:bubblePop .2s cubic-bezier(.2,1.35,.35,1);
+}
+.take-bubble.visible{display:block;}
+.take-bubble::before{
+  content:"";position:absolute;
+  width:9px;height:9px;background:#ffffff;
+  border-left:1.5px solid #dde3ea;border-bottom:1.5px solid #dde3ea;
+  transform:rotate(45deg);
+}
+.opp-take-bubble{
+  left:calc(50% + 42px);top:10px;
+}
+.opp-take-bubble::before{
+  left:-6px;top:50%;margin-top:-5px;
+}
+.my-take-bubble{
+  left:calc(100% - 8px);bottom:calc(100% + 2px);
+}
+.my-take-bubble::before{
+  left:10px;bottom:-5px;
+  border-left:none;border-bottom:none;
+  border-right:1.5px solid #dde3ea;border-bottom:1.5px solid #dde3ea;
+}
+@keyframes bubblePop{
+  0%{opacity:0;transform:scale(.62) translateY(4px);}
+  100%{opacity:1;transform:scale(1) translateY(0);}
+}
+
 /* Arena */
 .arena{
-  flex:1;min-height:0;width:100%;
+  flex:1;min-height:0;width:100%;overflow:hidden;
   position:relative;display:flex;align-items:center;justify-content:center;
 }
 
 .side-deck{
-  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
   display:flex;flex-direction:column;align-items:center;gap:6px;
   z-index:4;pointer-events:none;
 }
@@ -353,16 +392,16 @@ input{user-select:text;-webkit-user-select:text;}
 }
 .deck-visual{
   position:relative;
-  width:calc(var(--card-w) * 0.92);
-  height:calc(var(--card-h) * 0.72);
+  width:calc(var(--card-w) * 1.04);
+  height:calc(var(--card-h) * 0.80);
   display:flex;align-items:center;justify-content:flex-start;
 }
 .trump-under{
   position:absolute;
-  left:calc(var(--card-w) * 0.34);
+  left:calc(var(--card-w) * 0.36);
   top:50%;
-  width:calc(var(--card-w) * 0.68);
-  height:calc(var(--card-h) * 0.68);
+  width:calc(var(--card-w) * 0.72);
+  height:calc(var(--card-h) * 0.72);
   transform:translateY(-50%) rotate(90deg);
   transform-origin:center center;
   background-size:100% 100%;background-repeat:no-repeat;
@@ -371,85 +410,82 @@ input{user-select:text;-webkit-user-select:text;}
 }
 .deck-stack{
   position:relative;z-index:2;
-  width:calc(var(--card-w) * 0.68);
-  height:calc(var(--card-h) * 0.68);
+  width:calc(var(--card-w) * 0.72);
+  height:calc(var(--card-h) * 0.72);
   border-radius:4px;
   background-size:100% 100%;background-repeat:no-repeat;
   box-shadow:2px 2px 0 #c7d4cb,4px 4px 0 rgba(0,0,0,.18),0 5px 12px rgba(0,0,0,.36);
 }
 .trump-badge{
-  width:42px;height:42px;border-radius:8px;
+  width:46px;height:46px;border-radius:9px;
   background:rgba(255,255,255,.92);border:1.5px solid rgba(255,255,255,.98);
   display:flex;align-items:center;justify-content:center;
   box-shadow:0 2px 8px rgba(0,0,0,.28);
 }
-.trump-badge svg{width:24px;height:24px;}
+.trump-badge svg{width:26px;height:26px;}
 
 .side-discard{
-  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  position:absolute;right:calc(var(--card-w) * -0.42);top:50%;transform:translateY(-50%);
   display:flex;flex-direction:column;align-items:center;gap:6px;
   z-index:4;pointer-events:none;transition:opacity .18s ease;
-}
-@media (max-width:520px){
-  .side-discard{right:4px;}
 }
 .side-discard.empty{opacity:0;}
 .discard-cards{
   position:relative;
-  width:calc(var(--card-w) * 0.78);
-  height:calc(var(--card-h) * 0.74);
+  width:calc(var(--card-w) * 0.96);
+  height:calc(var(--card-h) * 0.92);
 }
 .discard-card{
-  position:absolute;
-  width:calc(var(--card-w) * 0.64);
-  height:calc(var(--card-h) * 0.64);
+  position:absolute;top:50%;left:50%;
+  width:calc(var(--card-w) * 0.70);
+  height:calc(var(--card-h) * 0.70);
+  margin-left:calc(var(--card-w) * -0.35);
+  margin-top:calc(var(--card-h) * -0.35);
   border-radius:4px;
   background-size:100% 100%;background-repeat:no-repeat;
   box-shadow:0 2px 7px rgba(0,0,0,.34);
 }
-.discard-card.c1{top:0;right:6px;transform:rotate(-13deg);}
-.discard-card.c2{top:6px;right:0;transform:rotate(-4deg);}
 .discard-count{
-  font-size:14px;font-weight:700;color:#e6eef6;
-  text-shadow:0 1px 3px rgba(0,0,0,.45);
+  font-size:14px;font-weight:800;color:#eef4fa;
+  text-shadow:0 1px 4px rgba(0,0,0,.5);
   font-variant-numeric:tabular-nums;line-height:1;
+  margin-right:calc(var(--card-w) * 0.48);
+}
+
+/* Large, barely visible drop zone covering almost the entire center arena */
+.arena-drop-halo{
+  position:absolute;inset:8px 6% 12px 6%;border-radius:22px;
+  border:1px solid rgba(255,255,255,.11);
+  background:rgba(255,255,255,.03);
+  pointer-events:none;opacity:0;
+  will-change:opacity;
+  transition:opacity .12s linear;
+  z-index:2;
+}
+.arena.drag-over-table .arena-drop-halo{
+  opacity:1;
 }
 
 /* Center battle zone — flex wrap so 1, 2, 3..6 pairs are always centered & spaced */
 .table-wrap{
-  position:relative;
+  position:relative;z-index:5;
   width:100%;height:100%;
   margin:0 var(--deck-side);
   display:flex;align-items:center;justify-content:center;
   min-width:0;
 }
-.table-drop-halo{
-  position:absolute;inset:8px 4px;border-radius:14px;
-  border:2px dashed rgba(255,255,255,.52);
-  background:rgba(255,255,255,.06);
-  pointer-events:none;opacity:0;
-  will-change:opacity;
-  transition:opacity .08s linear;
-}
-.table-grid.drag-over-table .table-drop-halo{
-  opacity:1;
-}
 .table-grid{
   position:relative;z-index:5;
   width:100%;
-  max-width:calc(3 * (var(--card-w) + 28px) + 40px);
+  max-width:calc(3 * (var(--card-w) + 30px) + 48px);
   min-height:calc(var(--card-h) + 34px);
   max-height:100%;
   display:flex;flex-wrap:wrap;justify-content:center;align-items:center;align-content:center;
-  gap:14px 16px;padding:14px 12px;
+  gap:16px 18px;padding:14px 12px;
   border-radius:14px;
 }
 @media (max-width:460px){
   .table-grid{gap:10px 8px;padding:10px 4px;}
-}
-.table-empty{
-  color:rgba(235,243,250,.48);font-size:14px;font-weight:600;
-  padding:18px 22px;text-align:center;pointer-events:none;
 }
 
 .slot{
@@ -475,18 +511,6 @@ input{user-select:text;-webkit-user-select:text;}
   transform:translate3d(0,-4px,0) scale(1.04);
   box-shadow:0 0 0 3px #4cd964,0 6px 14px rgba(0,0,0,.38);
 }
-
-/* Clean restrained bout banner above table */
-.bout-banner{
-  position:absolute;top:8px;left:50%;transform:translateX(-50%);
-  padding:6px 18px;border-radius:999px;
-  font-size:14px;font-weight:800;letter-spacing:.4px;
-  pointer-events:none;z-index:30;color:#fff;
-  box-shadow:0 4px 14px rgba(0,0,0,.32);
-  white-space:nowrap;
-}
-.bout-banner.bito{background:#238c56;border:1.5px solid rgba(255,255,255,.35);}
-.bout-banner.took{background:#c23838;border:1.5px solid rgba(255,255,255,.35);}
 
 /* ===== BITMAP PLAYING CARDS (ZERO CHILD DOM / ZERO SVG OVERFLOW) ===== */
 .pcard{
@@ -623,6 +647,63 @@ input{user-select:text;-webkit-user-select:text;}
 }
 .modal h2{margin:0;font-size:23px;color:#fff;}
 .modal p{margin:0;font-size:14px;color:var(--muted);}
+
+/* ===== LARGE DESKTOP UI SCALING ===== */
+@media (min-width:760px) and (min-height:600px){
+  .topbar{height:54px;min-height:54px;padding:10px 20px 6px;}
+  .pill{padding:5px 12px;font-size:13.5px;border-radius:7px;}
+  .icon-btn{width:36px;height:36px;border-radius:7px;}
+  .icon-btn svg{width:19px;height:19px;}
+  .opp-stage{padding:4px 0 8px;}
+  .opp-seat{padding-bottom:24px;}
+  .opp-cards-fan{height:52px;}
+  .back-mini{width:34px;height:49px;border-radius:4px;}
+  .avatar-card{width:64px;height:64px;border-radius:11px;border-width:3px;}
+  .avatar-svg{width:36px;height:36px;margin-bottom:12px;}
+  .avatar-name{font-size:11.5px;padding:2px 4px;}
+  .avatar-badge{min-width:25px;height:25px;font-size:12.5px;top:-6px;right:-10px;}
+  .opp-take-bubble{left:calc(50% + 50px);top:14px;font-size:16px;padding:6px 14px;}
+  .my-take-bubble{left:calc(100% + 14px);bottom:28px;font-size:16px;padding:6px 14px;}
+  .my-take-bubble::before{left:-6px;bottom:10px;border-right:none;border-left:1.5px solid #dde3ea;border-bottom:1.5px solid #dde3ea;}
+  .side-deck{left:18px;gap:8px;}
+  .side-count{font-size:21px;}
+  .discard-count{font-size:18px;}
+  .trump-badge{width:56px;height:56px;border-radius:11px;}
+  .trump-badge svg{width:32px;height:32px;}
+  .hand-zone{padding:26px 24px 0;margin-bottom:-14px;}
+  .bottom-dock{min-height:76px;padding:9px 22px 11px;gap:14px;}
+  .dock-btn{min-width:146px;max-width:196px;min-height:50px;font-size:18px;border-radius:10px;padding:9px 20px;}
+  .dock-btn.btn-transfer{min-height:44px;font-size:14.5px;}
+  .dock-status{font-size:15px;}
+  .dock-hint{font-size:14.5px;}
+  .my-avatar{width:58px;height:58px;margin-top:-14px;border-radius:11px;}
+  .dock-trump{width:38px;height:38px;border-radius:8px;}
+  .dock-trump svg{width:22px;height:22px;}
+}
+@media (min-width:1280px) and (min-height:760px){
+  .topbar{height:60px;min-height:60px;padding:12px 26px 6px;}
+  .pill{font-size:14.5px;padding:6px 14px;}
+  .icon-btn{width:40px;height:40px;}
+  .icon-btn svg{width:21px;height:21px;}
+  .opp-seat{padding-bottom:28px;}
+  .opp-cards-fan{height:60px;}
+  .back-mini{width:40px;height:57px;}
+  .avatar-card{width:74px;height:74px;border-radius:13px;}
+  .avatar-svg{width:42px;height:42px;margin-bottom:14px;}
+  .avatar-name{font-size:12.5px;}
+  .avatar-badge{min-width:28px;height:28px;font-size:13.5px;top:-7px;right:-12px;}
+  .opp-take-bubble{left:calc(50% + 58px);top:18px;font-size:18px;padding:7px 16px;}
+  .my-take-bubble{left:calc(100% + 16px);bottom:36px;font-size:18px;padding:7px 16px;}
+  .side-deck{left:26px;}
+  .side-count{font-size:24px;}
+  .discard-count{font-size:20px;}
+  .bottom-dock{min-height:84px;padding:10px 28px 12px;}
+  .dock-btn{min-width:164px;min-height:54px;font-size:20px;}
+  .dock-status,.dock-hint{font-size:16px;}
+  .my-avatar{width:66px;height:66px;margin-top:-18px;}
+  .dock-trump{width:42px;height:42px;}
+  .dock-trump svg{width:24px;height:24px;}
+}
 </style>
 </head>
 <body>
@@ -743,6 +824,11 @@ input{user-select:text;-webkit-user-select:text;}
       <div id="modePill" class="pill">Подкидной · 36</div>
     </div>
     <div class="top-actions">
+      <button id="fsBtn" class="icon-btn" title="На весь экран (F11)" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
       <button id="soundBtn" class="icon-btn" title="Звук"></button>
       <button id="leaveBtn" class="icon-btn" title="Выйти">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -763,10 +849,13 @@ input{user-select:text;-webkit-user-select:text;}
         <div id="oppName" class="avatar-name">Соперник</div>
       </div>
       <div id="oppCountPill" class="avatar-badge">0</div>
+      <div id="oppTakeBubble" class="take-bubble opp-take-bubble">Беру</div>
     </div>
   </div>
 
-  <main class="arena">
+  <main id="arena" class="arena">
+    <div class="arena-drop-halo"></div>
+
     <div class="side-deck">
       <div id="deckCountNum" class="side-count">0</div>
       <div id="deckVisual" class="deck-visual"></div>
@@ -778,10 +867,7 @@ input{user-select:text;-webkit-user-select:text;}
 
     <div id="discardPill" class="side-discard empty">
       <div id="discardText" class="discard-count">0</div>
-      <div class="discard-cards">
-        <div id="discardC1" class="discard-card c1"></div>
-        <div id="discardC2" class="discard-card c2"></div>
-      </div>
+      <div id="discardCards" class="discard-cards"></div>
     </div>
   </main>
 
@@ -799,6 +885,7 @@ input{user-select:text;-webkit-user-select:text;}
         </svg>
         <div id="myName" class="avatar-name">Вы</div>
       </div>
+      <div id="myTakeBubble" class="take-bubble my-take-bubble">Беру</div>
     </div>
     <div id="dockRight" class="dock-right"></div>
   </footer>
@@ -983,9 +1070,11 @@ const CardTextures = (() => {
   }
 
   function renderCard(rank, suit, isTrump){
+    const SCALE = 1.3;
     const cv = document.createElement("canvas");
-    cv.width = W; cv.height = H;
+    cv.width = Math.round(W * SCALE); cv.height = Math.round(H * SCALE);
     const ctx = cv.getContext("2d");
+    ctx.scale(SCALE, SCALE);
 
     const bg = isTrump ? "#fdf8e8" : "#fcfbf7";
     const borderCol = isTrump ? "#cca956" : "#b8c2cc";
@@ -1077,9 +1166,11 @@ const CardTextures = (() => {
   }
 
   function renderBack(){
+    const SCALE = 1.3;
     const cv = document.createElement("canvas");
-    cv.width = W; cv.height = H;
+    cv.width = Math.round(W * SCALE); cv.height = Math.round(H * SCALE);
     const ctx = cv.getContext("2d");
+    ctx.scale(SCALE, SCALE);
 
     roundRect(ctx, 1.5, 1.5, W - 3, H - 3, 14);
     ctx.fillStyle = "#f9fafb";
@@ -1162,6 +1253,10 @@ let prevHandIds = new Set();
 let prevTableKeys = new Set();
 let prevDeckCount = null;
 let prevPhase = null;
+let prevTaking = false;
+let takeBubbleSide = null;
+let takeBubbleUntil = 0;
+let takeBubbleTimer = null;
 let lastPlayOrigin = null; // { cardId, rect, dragged }
 
 let dragState = null;
@@ -1200,32 +1295,106 @@ function beep(type){
     initAudio();
     if (!audioCtx) return;
     const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain); gain.connect(audioCtx.destination);
     if (type === "play"){
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
       osc.type = "triangle"; osc.frequency.setValueAtTime(220, now);
       osc.frequency.exponentialRampToValueAtTime(105, now + 0.055);
       gain.gain.setValueAtTime(0.10, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
       osc.start(now); osc.stop(now + 0.07);
     } else if (type === "bito"){
-      osc.type = "sine"; osc.frequency.setValueAtTime(510, now);
-      osc.frequency.exponentialRampToValueAtTime(740, now + 0.13);
-      gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.start(now); osc.stop(now + 0.16);
-    } else if (type === "take"){
-      osc.type = "sawtooth"; osc.frequency.setValueAtTime(195, now);
-      osc.frequency.exponentialRampToValueAtTime(118, now + 0.13);
-      gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.start(now); osc.stop(now + 0.16);
+      [520, 680].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(f, now + i * 0.06);
+        o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.001, now + i * 0.06);
+        g.gain.linearRampToValueAtTime(0.075, now + i * 0.06 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.14);
+        o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.15);
+      });
+    } else if (type === "pop"){
+      // Классический «хлопок» рта/щеки: быстрый подъём тона + крошечный щелчок
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(260, now);
+      osc.frequency.exponentialRampToValueAtTime(960, now + 0.042);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.062);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.068);
+
+      const nLen = Math.floor(audioCtx.sampleRate * 0.012);
+      const buf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < nLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / nLen);
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+      const filt = audioCtx.createBiquadFilter();
+      filt.type = "bandpass"; filt.frequency.value = 1500; filt.Q.value = 2.4;
+      const ng = audioCtx.createGain();
+      ng.gain.setValueAtTime(0.16, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.012);
+      noise.connect(filt); filt.connect(ng); ng.connect(audioCtx.destination);
+      noise.start(now); noise.stop(now + 0.014);
     } else if (type === "win"){
-      [523, 659, 784].forEach((f, i) => {
+      // Тёплая торжественная фанфара победы (C5 → E5 → G5 → C6 + мягкий аккорд)
+      const seq = [[523.25, 0, 0.14], [659.25, 0.11, 0.14], [783.99, 0.22, 0.16], [1046.5, 0.34, 0.56]];
+      seq.forEach(([f, t, d]) => {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = "triangle"; o.frequency.value = f;
         o.connect(g); g.connect(audioCtx.destination);
-        g.gain.setValueAtTime(0.08, now + i * 0.09);
-        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.24);
-        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.25);
+        g.gain.setValueAtTime(0.001, now + t);
+        g.gain.linearRampToValueAtTime(0.12, now + t + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.001, now + t + d);
+        o.start(now + t); o.stop(now + t + d + 0.02);
+      });
+      [523.25, 659.25, 783.99].forEach(f => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.001, now + 0.34);
+        g.gain.linearRampToValueAtTime(0.045, now + 0.38);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+        o.start(now + 0.34); o.stop(now + 0.94);
+      });
+    } else if (type === "lose"){
+      // Классический «грустный тромбон»: D4 → C#4 → C4 → B3 (со слайдом вниз)
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 920; lp.Q.value = 1.2;
+      lp.connect(audioCtx.destination);
+      const notes = [
+        [293.66, 293.66, 0.00, 0.24],
+        [277.18, 277.18, 0.26, 0.24],
+        [261.63, 261.63, 0.52, 0.24],
+        [246.94, 224.00, 0.78, 0.62]
+      ];
+      notes.forEach(([f0, f1, t, d]) => {
+        const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o1.type = "sawtooth"; o2.type = "triangle";
+        o1.frequency.setValueAtTime(f0, now + t);
+        o2.frequency.setValueAtTime(f0, now + t);
+        if (f1 !== f0){
+          o1.frequency.linearRampToValueAtTime(f1, now + t + d * 0.85);
+          o2.frequency.linearRampToValueAtTime(f1, now + t + d * 0.85);
+        }
+        g.gain.setValueAtTime(0.001, now + t);
+        g.gain.linearRampToValueAtTime(0.07, now + t + 0.025);
+        g.gain.setValueAtTime(0.065, now + t + d * 0.65);
+        g.gain.exponentialRampToValueAtTime(0.001, now + t + d);
+        o1.connect(g); o2.connect(g); g.connect(lp);
+        o1.start(now + t); o2.start(now + t);
+        o1.stop(now + t + d + 0.02); o2.stop(now + t + d + 0.02);
+      });
+    } else if (type === "draw"){
+      [[392.0, 0, 0.18], [523.25, 0.16, 0.28]].forEach(([f, t, d]) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.001, now + t);
+        g.gain.linearRampToValueAtTime(0.09, now + t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + t + d);
+        o.start(now + t); o.stop(now + t + d + 0.02);
       });
     }
   }catch{}
@@ -1307,12 +1476,26 @@ function makeCardEl(card, extraClass=""){
   return el;
 }
 
+let _dimProbe = null;
 function getCardDims(){
-  const w = window.innerWidth, h = window.innerHeight;
-  if (w >= 760 && h >= 600) return {cw: 88, ch: 126, hw: 94, hh: 134};
-  if (w <= 375) return {cw: 60, ch: 86, hw: 66, hh: 96};
-  return {cw: 70, ch: 100, hw: 76, hh: 110};
+  if (!_dimProbe){
+    _dimProbe = document.createElement("div");
+    _dimProbe.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:var(--card-w);height:var(--hand-w);visibility:hidden;pointer-events:none;";
+    document.body.appendChild(_dimProbe);
+  }
+  const r = _dimProbe.getBoundingClientRect();
+  const cw = Math.round(r.width) || 70;
+  const hw = Math.round(r.height) || 76;
+  return {cw, ch: Math.round(cw * 1.43), hw, hh: Math.round(hw * 1.43)};
 }
+
+const DISCARD_SCATTER = [
+  [-24, -10, -14],
+  [12, 2, 12],
+  [-9, -14, 3],
+  [19, -4, -6],
+  [-15, -2, 8]
+];
 
 function renderState(st){
   gameState = st;
@@ -1342,20 +1525,28 @@ function renderState(st){
   $("oppAvatar").className = "avatar-card" + (oppAct ? (st.my_idx === st.attacker ? " turn-def" : " turn-atk") : "");
   $("myAvatar").className = "avatar-card my-avatar" + (myAct ? (st.my_idx === st.defender && !st.taking && uSlots.length > 0 ? " turn-def" : " turn-atk") : "");
 
-  // Веер рубашек соперника
+  // Облачко «Беру» рядом с аватаркой
+  const tempTake = takeBubbleUntil > Date.now();
+  const showOppTake = (st.phase === "playing" && st.taking && st.defender !== st.my_idx) || (tempTake && takeBubbleSide === "opp");
+  const showMyTake = (st.phase === "playing" && st.taking && st.defender === st.my_idx) || (tempTake && takeBubbleSide === "me");
+  $("oppTakeBubble").classList.toggle("visible", showOppTake);
+  $("myTakeBubble").classList.toggle("visible", showMyTake);
+
+  // Веер рубашек соперника (дугой вниз ∪ — как карты в руках соперника напротив)
   const mini = $("oppCardsMini");
   mini.innerHTML = "";
   const backUrl = CardTextures.back();
   const shown = Math.min(st.opp_hand_count, 7);
   const midOpp = (shown - 1) / 2;
+  const miniOverlap = window.innerWidth >= 1280 ? -22 : (window.innerWidth >= 760 ? -18 : -14);
   for (let i = 0; i < shown; i++){
     const b = document.createElement("div");
     b.className = "back-mini";
     b.style.backgroundImage = `url("${backUrl}")`;
-    const ang = shown > 1 ? (i - midOpp) * 9 : 0;
-    const drop = Math.abs(i - midOpp) * 2.2;
-    b.style.marginLeft = i === 0 ? "0" : "-14px";
-    b.style.transform = `translateY(${drop}px) rotate(${ang}deg)`;
+    const ang = shown > 1 ? -(i - midOpp) * 9.5 : 0;
+    const lift = -Math.abs(i - midOpp) * 2.6;
+    b.style.marginLeft = i === 0 ? "0" : `${miniOverlap}px`;
+    b.style.transform = `translateY(${lift.toFixed(1)}px) rotate(${ang.toFixed(1)}deg)`;
     mini.appendChild(b);
   }
 
@@ -1380,10 +1571,21 @@ function renderState(st){
     dv.appendChild(tb);
   }
 
-  // Бито справа
+  // Бито справа (наполовину скрыто за краем экрана, карты вразнобой)
   const disc = $("discardPill");
   disc.classList.toggle("empty", st.discard_count <= 0);
   $("discardText").textContent = String(st.discard_count);
+  const dcWrap = $("discardCards");
+  dcWrap.innerHTML = "";
+  const discShown = Math.min(st.discard_count, 5);
+  for (let i = 0; i < discShown; i++){
+    const [rot, ox, oy] = DISCARD_SCATTER[i];
+    const dc = document.createElement("div");
+    dc.className = "discard-card";
+    dc.style.backgroundImage = `url("${backUrl}")`;
+    dc.style.transform = `translate(${ox}px, ${oy}px) rotate(${rot}deg)`;
+    dcWrap.appendChild(dc);
+  }
 
   if (selectedCardId && !st.my_hand.some(c => c.id === selectedCardId)) selectedCardId = null;
   if (selectedSlotIdx !== null && (!st.table[selectedSlotIdx] || st.table[selectedSlotIdx].defense)) selectedSlotIdx = null;
@@ -1391,19 +1593,10 @@ function renderState(st){
   // Стол
   const tg = $("tableGrid");
   tg.innerHTML = "";
-  const halo = document.createElement("div");
-  halo.className = "table-drop-halo";
-  tg.appendChild(halo);
-
   const activeTable = boutOverlay ? boutOverlay.table : st.table;
   const selCard = selectedCardId ? st.my_hand.find(c => c.id === selectedCardId) : null;
 
-  if (!activeTable.length){
-    const empty = document.createElement("div");
-    empty.className = "table-empty";
-    empty.textContent = st.my_idx === st.attacker ? "Перетащите карту на стол" : "Ход соперника…";
-    tg.appendChild(empty);
-  } else {
+  if (activeTable.length){
     activeTable.forEach((slot, idx) => {
       const box = document.createElement("div");
       box.className = "slot";
@@ -1433,16 +1626,6 @@ function renderState(st){
       }
       tg.appendChild(box);
     });
-  }
-
-  // Сдержанный баннер Бито / Забрал сверху арены
-  const prevBanner = document.querySelector(".arena .bout-banner");
-  if (prevBanner) prevBanner.remove();
-  if (boutOverlay){
-    const banner = document.createElement("div");
-    banner.className = "bout-banner " + (boutOverlay.took ? "took" : "bito");
-    banner.textContent = boutOverlay.took ? `Забрал (+${boutOverlay.count})` : "Бито";
-    document.querySelector(".arena").appendChild(banner);
   }
 
   // Нижняя панель
@@ -1890,6 +2073,9 @@ function handleNewState(st){
   const deckDecreased = prevDeckCount !== null && st.deck_count < prevDeckCount;
   const deckDrawCount = (deckDecreased && prevDeckCount !== null) ? (prevDeckCount - st.deck_count) : 0;
 
+  const wasTaking = prevTaking;
+  const nowTaking = st.phase === "playing" && !!st.taking;
+
   let newBout = null;
   if (seenBoutId === null){
     seenBoutId = st.last_bout ? st.last_bout.id : 0;
@@ -1898,8 +2084,25 @@ function handleNewState(st){
     newBout = st.last_bout;
     boutOverlay = st.last_bout;
     boutHiddenKeys = new Set();
-    beep(boutOverlay.took ? "take" : "bito");
-    vib(boutOverlay.took ? 30 : 16);
+    if (boutOverlay.took){
+      const isMeTaker = (boutOverlay.by_idx !== undefined && boutOverlay.by_idx !== null)
+        ? boutOverlay.by_idx === st.my_idx
+        : boutOverlay.by_name === st.my_name;
+      if (!wasTaking) beep("pop");
+      takeBubbleSide = isMeTaker ? "me" : "opp";
+      takeBubbleUntil = Date.now() + 900;
+      clearTimeout(takeBubbleTimer);
+      takeBubbleTimer = setTimeout(() => {
+        if (Date.now() >= takeBubbleUntil){
+          takeBubbleSide = null;
+          if (gameState) renderState(gameState);
+        }
+      }, 940);
+      vib(30);
+    } else {
+      beep("bito");
+      vib(16);
+    }
     const boutItemCount = collectBoutCards(newBout).length;
     const hideDelay = Math.max(700, 140 + boutItemCount * 40 + 400);
     clearTimeout(boutTimer);
@@ -1909,8 +2112,16 @@ function handleNewState(st){
       if (gameState) renderState(gameState);
     }, hideDelay);
   }
+  if (!wasTaking && nowTaking){
+    beep("pop");
+    vib(20);
+  }
+  prevTaking = nowTaking;
+
   if (st.phase === "finished" && (!gameState || gameState.phase !== "finished")){
-    beep("win");
+    if (st.winner === "draw") beep("draw");
+    else if (st.winner === st.my_idx) beep("win");
+    else beep("lose");
     vib(40);
   }
 
@@ -2001,9 +2212,10 @@ function shakeEl(el){
 
 /* ===== ZERO-LAG GPU DRAG-AND-DROP (BITMAP GHOST + OPACITY HALO + rAF) ===== */
 function clearTargetHints(){
+  const ar = $("arena");
+  if (ar) ar.classList.remove("drag-over-table");
   const tg = $("tableGrid");
   if (tg){
-    tg.classList.remove("drag-over-table");
     tg.querySelectorAll(".slot.drag-over").forEach(el => el.classList.remove("drag-over"));
     tg.querySelectorAll(".slot.targetable").forEach(el => el.classList.remove("targetable"));
   }
@@ -2052,8 +2264,9 @@ function cleanupDrag(animateBack=false){
 }
 
 function cacheDropGeometry(ds, st){
+  const ar = $("arena");
+  ds.tableRect = ar ? ar.getBoundingClientRect() : null;
   const tg = $("tableGrid");
-  ds.tableRect = tg ? tg.getBoundingClientRect() : null;
   ds.slotRects = [];
   if (!st || !tg) return;
   const pad = 18;
@@ -2122,8 +2335,8 @@ function renderDragFrame(){
     ds.hoveredSlotEl = nextSlotEl;
   }
   if (nextTable !== ds.hoveredTable){
-    const tg = $("tableGrid");
-    if (tg) tg.classList.toggle("drag-over-table", nextTable);
+    const ar = $("arena");
+    if (ar) ar.classList.toggle("drag-over-table", nextTable);
     ds.hoveredTable = nextTable;
   }
 }
@@ -2396,11 +2609,12 @@ function saveSession(code, token, name){
 function resetToLobby(){
   cleanupDrag(false);
   stopPoll();
-  clearTimeout(boutTimer); clearTimeout(endDelayTimer);
+  clearTimeout(boutTimer); clearTimeout(endDelayTimer); clearTimeout(takeBubbleTimer);
   const fx = $("fxLayer"); if (fx) fx.innerHTML = "";
   boutOverlay = null; boutHiddenKeys = new Set(); flyingSlotKeys = new Set(); hiddenHandIds = new Set();
   seenBoutId = null; gameState = null; lastVersion = -1; lastPlayOrigin = null;
   prevHandIds = new Set(); prevTableKeys = new Set(); prevDeckCount = null; prevPhase = null;
+  prevTaking = false; takeBubbleSide = null; takeBubbleUntil = 0;
   selectedCardId = null; selectedSlotIdx = null;
   store.del("durak_code"); store.del("durak_token");
   session.code = ""; session.token = "";
@@ -2467,8 +2681,6 @@ CardTextures.preload();
 $("brandCardL").style.backgroundImage = `url("${CardTextures.get({rank: 14, suit: "S"}, false)}")`;
 $("brandCardM").style.backgroundImage = `url("${CardTextures.get({rank: 13, suit: "H"}, false)}")`;
 $("brandCardR").style.backgroundImage = `url("${CardTextures.get({rank: 12, suit: "D"}, false)}")`;
-$("discardC1").style.backgroundImage = `url("${CardTextures.back()}")`;
-$("discardC2").style.backgroundImage = `url("${CardTextures.back()}")`;
 
 document.querySelectorAll("[data-mode]").forEach(btn => {
   btn.onclick = () => {
@@ -2514,9 +2726,14 @@ if (window.AndroidBridge){
   const lbl = $("apkBackBtn").querySelector("span");
   if (lbl) lbl.textContent = window.__IS_DESKTOP ? "В меню" : "Меню APK";
   $("apkBackBtn").onclick = () => window.AndroidBridge.openLauncher();
+  if (window.__IS_DESKTOP && window.AndroidBridge.toggleFullscreen){
+    const fsBtn = $("fsBtn");
+    fsBtn.style.display = "flex";
+    fsBtn.onclick = () => window.AndroidBridge.toggleFullscreen();
+  }
 }
-$("tableGrid").addEventListener("click", (e) => {
-  if (e.target.id !== "tableGrid" && !e.target.classList.contains("table-empty")) return;
+$("arena").addEventListener("click", (e) => {
+  if (e.target.closest(".slot") || e.target.closest(".side-deck") || e.target.closest(".side-discard")) return;
   if (!gameState || gameState.phase !== "playing" || boutOverlay || busyAction) return;
   if (gameState.my_idx === gameState.attacker && selectedCardId){
     const card = gameState.my_hand.find(c => c.id === selectedCardId);

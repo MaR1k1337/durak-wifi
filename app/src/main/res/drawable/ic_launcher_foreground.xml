@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle inner gold ring framed inside the 66dp safe area -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#55DFB24C"
+        android:strokeWidth="1.2"
+        android:pathData="M54,19 A35,35 0 1,1 53.99,19 Z" />
+
+    <!-- Left/back card: Ace of Spades, tilted -14 deg -->
+    <group
+        android:pivotX="42"
+        android:pivotY="56"
+        android:rotation="-14">
+        <!-- Soft drop shadow -->
+        <path
+            android:fillColor="#480A1420"
+            android:pathData="M28,35 L58,35 A4.5,4.5 0 0 1 62.5,39.5 L62.5,77.5 A4.5,4.5 0 0 1 58,82 L28,82 A4.5,4.5 0 0 1 23.5,77.5 L23.5,39.5 A4.5,4.5 0 0 1 28,35 Z" />
+        <!-- Card body -->
+        <path
+            android:fillColor="#FFF8F4E8"
+            android:strokeColor="#FFD9B258"
+            android:strokeWidth="1.1"
+            android:pathData="M27,32 L57,32 A4.5,4.5 0 0 1 61.5,36.5 L61.5,74.5 A4.5,4.5 0 0 1 57,79 L27,79 A4.5,4.5 0 0 1 22.5,74.5 L22.5,36.5 A4.5,4.5 0 0 1 27,32 Z" />
+        <!-- Corner 'T' -->
+        <path
+            android:fillColor="#FF1A2029"
+            android:pathData="M26.5,37 L34.5,37 L34.5,39.2 L31.7,39.2 L31.7,45.5 L29.3,45.5 L29.3,39.2 L26.5,39.2 Z" />
+        <!-- Big centered Spade -->
+        <path
+            android:fillColor="#FF1A2029"
+            android:pathData="M42,47 C38,53 32,57 32,62 A4.8,4.8 0 0 0 36.8,66.8 C38.5,66.8 40,65.9 40.9,64.6 C40.7,67.5 39.2,69.8 37.5,71.2 L46.5,71.2 C44.8,69.8 43.3,67.5 43.1,64.6 C44,65.9 45.5,66.8 47.2,66.8 A4.8,4.8 0 0 0 52,62 C52,57 46,53 42,47 Z" />
+    </group>
+
+    <!-- Right/front card: King of Hearts, tilted +11 deg -->
+    <group
+        android:pivotX="63"
+        android:pivotY="54"
+        android:rotation="11">
+        <!-- Soft drop shadow -->
+        <path
+            android:fillColor="#550A1420"
+            android:pathData="M49,33 L79,33 A4.5,4.5 0 0 1 83.5,37.5 L83.5,75.5 A4.5,4.5 0 0 1 79,80 L49,80 A4.5,4.5 0 0 1 44.5,75.5 L44.5,37.5 A4.5,4.5 0 0 1 49,33 Z" />
+        <!-- Card body -->
+        <path
+            android:fillColor="#FFFCFBF7"
+            android:strokeColor="#FFB9C4D0"
+            android:strokeWidth="1.0"
+            android:pathData="M48,30 L78,30 A4.5,4.5 0 0 1 82.5,34.5 L82.5,72.5 A4.5,4.5 0 0 1 78,77 L48,77 A4.5,4.5 0 0 1 43.5,72.5 L43.5,34.5 A4.5,4.5 0 0 1 48,30 Z" />
+        <!-- Corner 'K' -->
+        <path
+            android:fillColor="#FFC82328"
+            android:pathData="M48.5,35 L50.8,35 L50.8,38.9 L54.4,35 L57.1,35 L53.2,39.1 L57.4,43.8 L54.6,43.8 L51.4,40.1 L50.8,40.8 L50.8,43.8 L48.5,43.8 Z" />
+        <!-- Small gold crown accent -->
+        <path
+            android:fillColor="#FFD8A22E"
+            android:pathData="M56.5,49 L55,43.5 L59.5,46.2 L63,41.5 L66.5,46.2 L71,43.5 L69.5,49 Z" />
+        <!-- Bold crimson Heart -->
+        <path
+            android:fillColor="#FFC82328"
+            android:pathData="M63,70.5 C57.2,65.5 52,61.1 52,56.5 A5.8,5.8 0 0 1 63,54 A5.8,5.8 0 0 1 74,56.5 C74,61.1 68.8,65.5 63,70.5 Z" />
+    </group>
+</vector>

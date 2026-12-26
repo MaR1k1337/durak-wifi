@@ -22,13 +22,26 @@ public sealed class MainForm : Form
     private readonly string _webDir;
     private DesktopServer? _server;
 
+    private bool _isFullscreen;
+    private FormWindowState _prevWindowState = FormWindowState.Normal;
+    private Rectangle _prevBounds;
+
     public MainForm()
     {
         Text = "Дурак Wi-Fi";
-        Size = new Size(980, 720);
+        Size = new Size(1040, 740);
         MinimumSize = new Size(440, 660);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(33, 53, 73);
+        KeyPreview = true;
+        KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.F11)
+            {
+                e.Handled = true;
+                ToggleFullscreen();
+            }
+        };
 
         try
         {
@@ -111,7 +124,8 @@ public sealed class MainForm : Form
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
                 "window.__IS_DESKTOP = true;" +
                 "try{if(!window.AndroidBridge&&window.chrome&&window.chrome.webview&&window.chrome.webview.hostObjects){" +
-                "window.AndroidBridge=window.chrome.webview.hostObjects.sync.desktopHost;}}catch(e){}");
+                "window.AndroidBridge=window.chrome.webview.hostObjects.sync.desktopHost;}}catch(e){}" +
+                "window.addEventListener('keydown',function(e){if(e.key==='F11'){e.preventDefault();try{window.chrome.webview.hostObjects.sync.desktopHost.toggleFullscreen();}catch(x){}}},true);");
 
             core.Navigate(LauncherUrl);
         }
@@ -253,6 +267,32 @@ public sealed class MainForm : Form
         });
     }
 
+    internal void ToggleFullscreen()
+    {
+        BeginInvoke(() =>
+        {
+            if (IsDisposed) return;
+            if (!_isFullscreen)
+            {
+                _prevWindowState = WindowState;
+                _prevBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+                if (WindowState == FormWindowState.Maximized)
+                    WindowState = FormWindowState.Normal;
+                FormBorderStyle = FormBorderStyle.None;
+                WindowState = FormWindowState.Maximized;
+                _isFullscreen = true;
+            }
+            else
+            {
+                FormBorderStyle = FormBorderStyle.Sizable;
+                WindowState = _prevWindowState;
+                if (_prevWindowState == FormWindowState.Normal && !_prevBounds.IsEmpty)
+                    Bounds = _prevBounds;
+                _isFullscreen = false;
+            }
+        });
+    }
+
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.AutoDual)]
     public sealed class DesktopBridge
@@ -271,5 +311,6 @@ public sealed class MainForm : Form
         public void openGameUrl(string url) => _form.OpenGameUrl(url);
         public void openLauncher() => _form.OpenLauncher();
         public void copyText(string text) => _form.CopyText(text);
+        public void toggleFullscreen() => _form.ToggleFullscreen();
     }
 }

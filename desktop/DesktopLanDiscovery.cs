@@ -28,7 +28,13 @@ public sealed class DesktopLanDiscovery
                 string name = (nic.Name + " " + nic.Description).ToLowerInvariant();
                 if (name.Contains("virtual") || name.Contains("vmware") || name.Contains("vbox")
                     || name.Contains("hyper-v") || name.Contains("vethernet") || name.Contains("wsl")
-                    || name.Contains("loopback")) continue;
+                    || name.Contains("loopback") || name.Contains("tun") || name.Contains("tap")
+                    || name.Contains("vpn") || name.Contains("wintun") || name.Contains("wireguard")
+                    || name.Contains("happ") || name.Contains("nekobox") || name.Contains("sing-box")
+                    || name.Contains("singbox") || name.Contains("clash") || name.Contains("tailscale")
+                    || name.Contains("zerotier") || name.Contains("hamachi") || name.Contains("radmin")
+                    || name.Contains("nordlynx") || name.Contains("proton") || name.Contains("amnezia")
+                    || name.Contains("outline") || name.Contains("warp") || name.Contains("cloudflare")) continue;
 
                 bool isLan = nic.NetworkInterfaceType is NetworkInterfaceType.Wireless80211 or NetworkInterfaceType.Ethernet
                              || name.Contains("wi-fi") || name.Contains("wifi") || name.Contains("wlan") || name.Contains("ethernet");
