@@ -3,7 +3,11 @@ name: Build Durak Wi-Fi APK
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -41,3 +45,16 @@ jobs:
         with:
           name: durak-wifi-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Prepare versioned APK for Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "DurakWiFi-${GITHUB_REF_NAME}.apk"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: DurakWiFi-${{ github.ref_name }}.apk
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
